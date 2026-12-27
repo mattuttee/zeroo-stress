@@ -5,6 +5,11 @@ name: APK de Zeroo Stress
 
 on:
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Publicar la APK probada en la página (zeroo-stress.apk)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -94,3 +99,28 @@ jobs:
         with:
           name: prueba-emulador
           path: prueba/
+
+  # Solo cuando se pide (a mano, o con [publicar-apk] en el mensaje del cambio) y si la prueba pasó:
+  # la APK queda en https://mattuttee.github.io/zeroo-stress/zeroo-stress.apk
+  publicar:
+    name: Publicar la APK en la página
+    needs: [compilar, probar]
+    if: (github.event_name == 'workflow_dispatch' && inputs.publicar) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-apk]'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: zeroo-stress-apk
+          path: salida
+      - name: Subir zeroo-stress.apk
+        run: |
+          cp salida/zeroo-stress.apk zeroo-stress.apk
+          sha256sum zeroo-stress.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add zeroo-stress.apk
+          git commit -m "APK de Zeroo Stress 1.0.${{ github.run_number }}, probada en Android 14"
+          git push
