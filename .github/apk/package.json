@@ -1,0 +1,15 @@
+{
+  "name": "zeroo-stress-apk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "La APK de Zeroo Stress: la misma página adentro de una app de Android, con avisos del propio teléfono",
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/local-notifications": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "appId": "com.zeroostress.app",
+  "appName": "Zeroo Stress",
+  "webDir": "www",
+  "backgroundColor": "#F6F4FB",
+  "server": {
+    "url": "https://mattuttee.github.io/zeroo-stress/",
+    "androidScheme": "https",
+    "errorPath": "sin-conexion.html"
+  },
+  "android": {
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_zs",
+      "iconColor": "#5E57C9"
+    }
+  }
+}

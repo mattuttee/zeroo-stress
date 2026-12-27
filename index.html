@@ -567,7 +567,14 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     </div>
 
     <p class="sec">AVISOS AL CELULAR</p>
-    <div class="box">
+    <div id="local-box" class="box hide">
+      <p>Los avisos salen de este mismo teléfono, aunque esté bloqueado y sin internet. Traen “Listo” y “En un rato”.</p>
+      <p id="local-estado" class="note mt8"></p>
+      <button id="local-toggle" type="button" class="btn accion block mt12"></button>
+      <button id="local-test" type="button" class="btn line block mt8">Probar en 5 segundos</button>
+      <button id="local-exacto" type="button" class="btn line block mt8 hide">Permitir avisos a la hora exacta</button>
+    </div>
+    <div id="ntfy-box" class="box">
       <p>Los avisos llegan por la app <b>ntfy</b>, aunque el teléfono esté bloqueado. Se programan hasta 3 días antes, así que abrí Zeroo Stress al menos una vez por día.</p>
       <p class="note mt12">Tu canal</p>
       <div class="topic-row">
@@ -702,7 +709,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ===================== Zeroo Stress · núcleo =====================
    La app vive en src/. build.py junta los archivos en public/index.html,
    que es lo que se publica. Ese archivo no se edita a mano. */
-const APP_V = '1.4.0-prueba';
+const APP_V = '1.5.0-prueba';
 
 /* ---------- Firebase ----------
    Se copia de Firebase → ⚙ Configuración del proyecto → Tus apps → app web.
@@ -1363,8 +1370,7 @@ async function runAccion(a) {
   if (!a) return;
   logEvent('accion', { accion: a.tipo });
   if (a.tipo === 'gps') {
-    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.destino)}`;
-    window.open(url, '_blank', 'noopener');
+    abrirAfuera(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.destino)}`);
     return;
   }
   // Los teléfonos quedan solo en este celular: nunca viajan a la nube.
@@ -1388,7 +1394,7 @@ async function runAccion(a) {
     el.click();
     el.remove();
   } else {
-    window.open(`https://wa.me/${phone}`, '_blank', 'noopener');
+    abrirAfuera(`https://wa.me/${phone}`);
   }
 }
 
@@ -1693,7 +1699,8 @@ async function ntfyCancel(id, topic = aj.push.topic) {
 // Lo que identifica a la tarea en el momento de programar su aviso.
 function pushKey(t, f) { return [t.fecha, t.hora_fija, t.veces_pospuesta, resolveKey(t.franja, f), t.texto].join('|'); }
 
-function pushPlan(t, ahora, f = calc()) {
+// max: hasta cuántos segundos adelante (ntfy acepta 3 días; el teléfono, lo que haga falta)
+function pushPlan(t, ahora, f = calc(), max = PUSH_MAX_SEG) {
   if (!OPEN.includes(t.estado)) return null;
   let at, msg;
   if (t.hora_fija !== null) {
@@ -1712,7 +1719,7 @@ function pushPlan(t, ahora, f = calc()) {
   }
   at = Math.round(at);
   if (at <= ahora + 12) return null;
-  if (at - ahora > PUSH_MAX_SEG) return null;
+  if (at - ahora > max) return null;
   return { at, msg, sig: at + '|' + msg };
 }
 
@@ -1774,7 +1781,7 @@ async function syncPush() {
 
 function queueSync() {
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(syncPush, 1200);
+  syncTimer = setTimeout(() => { syncPush(); syncLocal(); }, 1200);
 }
 
 function renderPushPanel() {
@@ -1924,6 +1931,7 @@ function pintarAuth() {
       <div class="lnks"><button class="lnk" type="button" id="bCrear">Crear una cuenta</button><button class="lnk" type="button" id="bOlvide">Olvidé mi contraseña</button></div>
       <button class="lnk center" type="button" id="bLocal">Probar sin cuenta (queda solo en este teléfono)</button>`;
     $('#bGoogle').onclick = conGoogle;
+    sinGoogleEnApk();
     $('#bEntrar').onclick = entrarMail;
     $('#bCrear').onclick = () => { authVista = 'alta'; pintarAuth(); };
     $('#bOlvide').onclick = recuperar;
@@ -1939,10 +1947,19 @@ function pintarAuth() {
       <button class="big" id="bAlta" type="button">Crear cuenta</button>
       <div class="lnks"><button class="lnk" type="button" id="bVolver">Ya tengo cuenta</button></div>`;
     $('#bGoogle').onclick = conGoogle;
+    sinGoogleEnApk();
     $('#bAlta').onclick = altaMail;
     $('#bVolver').onclick = () => { authVista = 'login'; pintarAuth(); };
   }
   mostrar('auth');
+}
+
+// Google no deja entrar desde una vista web dentro de una app (la APK): ahí se entra con mail
+function sinGoogleEnApk() {
+  if (!NATIVO) return;
+  $('#bGoogle').classList.add('hide');
+  const o = $('#authBody .or');
+  if (o) o.textContent = 'En la app se entra con tu mail y contraseña';
 }
 
 function ocupado(v, txt) {
@@ -2660,6 +2677,10 @@ function openConfig() {
   draft = clone(aj);
   renderConfig();
   renderPushPanel();
+  // En la APK los avisos salen del teléfono: ntfy no hace falta
+  $('#ntfy-box').classList.toggle('hide', NATIVO);
+  $('#local-box').classList.toggle('hide', !NATIVO);
+  renderLocalPanel();
   renderCuenta();
   renderInstalar();
   renderDatos();
@@ -2681,7 +2702,7 @@ const instalada = () => (window.matchMedia && matchMedia('(display-mode: standal
 
 function renderInstalar() {
   const sec = $('#instalar-sec');
-  if (instalada()) { sec.classList.add('hide'); return; }
+  if (instalada() || NATIVO) { sec.classList.add('hide'); return; }
   sec.classList.remove('hide');
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   $('#instalar-box').innerHTML = pedidoInstalar
@@ -3628,6 +3649,209 @@ function celebrar(t, { desde = 'circulo', extra = '' } = {}) {
   logEvent('premio', { nivel, seguidas, dorado, costaba, anticipada: antes, cumplidas_hoy: cuenta, desde });
 }
 
+/* ===================== la app instalada (APK) =====================
+   La APK es esta misma página adentro de una app de Android (Capacitor).
+   Ahí los avisos se programan en el mismo teléfono: sin ntfy, sin servidor
+   y sin internet. En el navegador todo sigue igual (ntfy).
+   - Cada tarea abierta tiene una alarma del teléfono con su propio número
+     (sacado del id de la tarea). Se programan hasta 14 días adelante y se
+     completan cada vez que se abre la app.
+   - Con cada cambio (anotar, cumplir, editar, posponer) se revisan todas:
+     se cancela lo que ya no va y se programa lo nuevo.
+   - El aviso trae "Listo" y "En un rato", que hacen lo mismo que en la app.
+   - Si se activan en el teléfono, se apaga ntfy para que no lleguen dos veces.
+   - Lo de este teléfono (si están activados y qué quedó programado) se
+     guarda en el teléfono, no en la cuenta. */
+
+const NATIVO = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+const LN = () => (NATIVO && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+const LOCAL_DIAS = 14;
+const ID_PRUEBA = 2147480001;
+const ICONO_AVISO = { smallIcon: 'ic_stat_zs', iconColor: '#5E57C9' };
+let localBusy = false, localAgain = false, localEstado = '', localPrep = false;
+
+// Lo de este teléfono: { activo: true|false|null, prog: { numero: firma } }
+const leerLocal = () => Object.assign({ activo: null, prog: {} }, loadJSON(key('local'), {}));
+const guardarLocal = l => saveJSON(key('local'), l);
+
+// Un número positivo (31 bits) para cada tarea: Android identifica las alarmas por número
+function idNum(s) {
+  let h = 7;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
+  const n = h & 0x7fffffff;
+  return n === ID_PRUEBA || n === 0 ? n + 1 : n;
+}
+
+const textoError = e => String((e && (e.code || e.message)) || e).slice(0, 160);
+
+/* ---------- preparar: botones del aviso y qué pasa al tocarlos ---------- */
+async function prepararNativo() {
+  const ln = LN();
+  if (!ln || localPrep) return;
+  localPrep = true;
+  try {
+    await ln.registerActionTypes({ types: [{ id: 'zs-tarea', actions: [{ id: 'hecha', title: 'Listo' }, { id: 'luego', title: 'En un rato' }] }] });
+    await ln.addListener('localNotificationActionPerformed', ev => {
+      const n = (ev && ev.notification) || {};
+      const tid = n.extra && n.extra.tid;
+      logEvent('aviso_local', { accion: ev && ev.actionId });
+      if (!tid || (ev.actionId !== 'hecha' && ev.actionId !== 'luego')) return;   // tocar el aviso solo abre la app
+      hashPendiente = ev.actionId + ':' + tid;
+      if (appAbierta) procesarHash();
+    });
+  } catch (e) { logEvent('error', { donde: 'nativo_preparar', msg: textoError(e) }); }
+}
+
+async function permisoAvisos(ln) {
+  let p = await ln.checkPermissions();
+  if (p.display !== 'granted') p = await ln.requestPermissions();
+  return p.display === 'granted';
+}
+
+/* ---------- la primera vez en la APK: se activan solos (con el permiso del teléfono) ---------- */
+async function arrancarNativo() {
+  const ln = LN();
+  if (!ln) return;
+  await prepararNativo();
+  const l = leerLocal();
+  if (l.activo === null) {
+    let ok = false;
+    try { ok = await permisoAvisos(ln); } catch (e) { logEvent('error', { donde: 'nativo_permiso', msg: textoError(e) }); }
+    l.activo = ok;
+    guardarLocal(l);
+    logEvent('local_activo', { valor: ok, primera_vez: true });
+    if (ok && aj.push.activo) await pushToggle();   // ntfy y el teléfono a la vez avisarían dos veces
+  }
+  syncLocal();
+}
+
+/* ---------- programar y cancelar ---------- */
+async function syncLocal() {
+  const ln = LN();
+  if (!ln || !appAbierta) return;
+  const l = leerLocal();
+  if (!l.activo) return;
+  if (localBusy) { localAgain = true; return; }
+  localBusy = true;
+  try {
+    const f = calc();
+    const ahora = nowSec();
+    const quiero = new Map();
+    for (const t of tasks) {
+      const p = pushPlan(t, ahora, f, LOCAL_DIAS * 86400);
+      if (p) quiero.set(idNum(t.id), { tid: t.id, at: p.at, msg: p.msg, firma: p.sig });
+    }
+    const pend = (((await ln.getPending()) || {}).notifications || []).map(n => n.id);
+    const enTelefono = new Set(pend);
+    // Se cancela lo nuestro que ya no va o cambió (nunca la prueba ni otra cosa)
+    const cancelar = pend.filter(id => id !== ID_PRUEBA && (l.prog[id] !== undefined) && (!quiero.has(id) || quiero.get(id).firma !== l.prog[id]));
+    if (cancelar.length) await ln.cancel({ notifications: cancelar.map(id => ({ id })) });
+    cancelar.forEach(id => { delete l.prog[id]; enTelefono.delete(id); });
+    const nuevas = [];
+    quiero.forEach((q, id) => {
+      if (enTelefono.has(id) && l.prog[id] === q.firma) return;
+      nuevas.push(Object.assign({
+        id, title: 'Zeroo Stress', body: q.msg,
+        schedule: { at: new Date(q.at * 1000), allowWhileIdle: true },
+        actionTypeId: 'zs-tarea', extra: { tid: q.tid }
+      }, ICONO_AVISO));
+    });
+    if (nuevas.length) await ln.schedule({ notifications: nuevas });
+    // Lo que ya sonó o se canceló afuera deja de anotarse
+    const prog = {};
+    quiero.forEach((q, id) => { prog[id] = q.firma; });
+    l.prog = prog;
+    guardarLocal(l);
+    const h = new Date();
+    localEstado = `${quiero.size ? `${quiero.size} aviso${quiero.size === 1 ? '' : 's'} programado${quiero.size === 1 ? '' : 's'}` : 'Nada para avisar'} · revisado a las ${pad(h.getHours())}:${pad(h.getMinutes())}.`;
+    if (nuevas.length || cancelar.length) logEvent('local_sync', { nuevas: nuevas.length, canceladas: cancelar.length, total: quiero.size });
+  } catch (e) {
+    localEstado = 'No pude programar los avisos (' + textoError(e) + ').';
+    logEvent('error', { donde: 'local_sync', msg: textoError(e) });
+  } finally {
+    localBusy = false;
+    if (!$('#config').classList.contains('hide')) renderLocalPanel();
+    if (localAgain) { localAgain = false; syncLocal(); }
+  }
+}
+
+async function cancelarTodoLocal() {
+  const ln = LN();
+  const l = leerLocal();
+  const ids = Object.keys(l.prog).map(Number);
+  l.prog = {};
+  guardarLocal(l);
+  if (ln && ids.length) { try { await ln.cancel({ notifications: ids.map(id => ({ id })) }); } catch (e) { /* ya no estaban */ } }
+}
+
+/* ---------- Ajustes ---------- */
+async function localToggle() {
+  const ln = LN();
+  if (!ln) return;
+  const l = leerLocal();
+  if (l.activo) {
+    l.activo = false;
+    guardarLocal(l);
+    await cancelarTodoLocal();
+    localEstado = '';
+    logEvent('local_activo', { valor: false });
+    toast('Avisos del teléfono desactivados.');
+  } else {
+    let ok = false;
+    try { ok = await permisoAvisos(ln); } catch (e) { /* sin permiso */ }
+    if (!ok) { toast('Sin permiso no puedo avisarte. Activalo en Ajustes del teléfono → Apps → Zeroo Stress → Notificaciones.'); renderLocalPanel(); return; }
+    l.activo = true;
+    guardarLocal(l);
+    logEvent('local_activo', { valor: true });
+    const habiaNtfy = aj.push.activo;
+    if (habiaNtfy) await pushToggle();
+    toast(habiaNtfy ? 'Listo: los avisos salen de este teléfono (apagué ntfy para que no lleguen dos veces).' : 'Listo: los avisos salen de este teléfono.');
+    syncLocal();
+  }
+  renderLocalPanel();
+}
+
+async function localTest() {
+  const ln = LN();
+  if (!ln) return;
+  try {
+    if (!(await permisoAvisos(ln))) { toast('Sin permiso no puedo avisarte. Activalo en Ajustes del teléfono → Apps → Zeroo Stress → Notificaciones.'); return; }
+    await ln.schedule({ notifications: [Object.assign({
+      id: ID_PRUEBA, title: 'Zeroo Stress', body: 'Prueba: si ves esto, los avisos de este teléfono funcionan.',
+      schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }
+    }, ICONO_AVISO)] });
+    logEvent('local_prueba', {});
+    toast('Listo. En 5 segundos te llega un aviso de prueba (podés bloquear el teléfono).');
+  } catch (e) {
+    logEvent('error', { donde: 'local_prueba', msg: textoError(e) });
+    toast('No pude programar la prueba (' + textoError(e) + ').');
+  }
+}
+
+async function renderLocalPanel() {
+  if (!NATIVO) return;
+  const l = leerLocal();
+  $('#local-toggle').textContent = l.activo ? 'Desactivar los avisos del teléfono' : 'Activar los avisos del teléfono';
+  $('#local-estado').textContent = l.activo ? (localEstado || 'Activados.') : 'Desactivados.';
+  // Avisos a la hora exacta (Android 12 o más): si el teléfono no los deja, se ofrece ir a permitirlos
+  const ln = LN();
+  let exacto = true;
+  try { if (ln && ln.checkExactNotificationSetting) exacto = (await ln.checkExactNotificationSetting()).exact_alarm !== 'denied'; } catch (e) { /* teléfono viejo: no hace falta */ }
+  $('#local-exacto').classList.toggle('hide', !l.activo || exacto);
+}
+
+async function localExacto() {
+  const ln = LN();
+  try { if (ln && ln.changeExactNotificationSetting) await ln.changeExactNotificationSetting(); } catch (e) { /* nada */ }
+  renderLocalPanel();
+}
+
+// Abrir WhatsApp, el GPS o una página: en la APK, el teléfono elige la app (WhatsApp, Maps, Chrome)
+function abrirAfuera(url) {
+  if (NATIVO) location.href = url;
+  else window.open(url, '_blank', 'noopener');
+}
+
 /* ===================== flujo principal ===================== */
 
 async function submitText(raw) {
@@ -3668,6 +3892,13 @@ function stopPulse() {
 
 function startDictation() {
   if (busy || listening) return;
+  // En la APK el dictado del navegador no anda: se dicta con el micrófono del teclado
+  if (NATIVO) {
+    $('#input').focus();
+    toast('Tocá el micrófono del teclado para dictar.');
+    logEvent('dictado_teclado', {});
+    return;
+  }
   if (SpeechRec) {
     try {
       const rec = new SpeechRec();
@@ -3742,7 +3973,8 @@ function abrirApp() {
   procesarHash();
   checkAvisos();
   queueSync();
-  logEvent('apertura', { modo, v: APP_V });
+  if (NATIVO) arrancarNativo();
+  logEvent('apertura', { modo, v: APP_V, nativo: NATIVO });
 }
 
 /* ===================== eventos ===================== */
@@ -3996,6 +4228,9 @@ $('#config-save').addEventListener('click', () => {
 });
 
 $('#push-toggle').addEventListener('click', pushToggle);
+$('#local-toggle').addEventListener('click', localToggle);
+$('#local-test').addEventListener('click', localTest);
+$('#local-exacto').addEventListener('click', localExacto);
 $('#push-test').addEventListener('click', () => pushTest(0));
 $('#push-test-1m').addEventListener('click', () => pushTest(60));
 $('#push-copy').addEventListener('click', () => copiarTexto(aj.push.topic, 'Canal copiado. Pegalo en ntfy.'));

@@ -1,0 +1,26 @@
+#!/bin/bash
+# Prueba la APK en un Android (emulador): instalar, abrir, entrar sin cuenta,
+# anotar algo con hora, ver que quedó programado en el teléfono y que el aviso
+# de prueba llega. Deja capturas y registros en prueba/.
+set -x
+mkdir -p prueba
+PAQ=com.zeroostress.app
+adb wait-for-device
+adb install -r -g salida/zeroo-stress.apk
+adb shell am start -W -n $PAQ/.MainActivity
+sleep 35
+adb exec-out screencap -p > prueba/1-al-abrir.png
+PID=$(adb shell pidof $PAQ | tr -d '\r')
+echo "proceso: $PID"
+adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
+curl -s http://127.0.0.1:9222/json > prueba/paginas.json
+cat prueba/paginas.json
+node .github/apk/probar.mjs
+adb exec-out screencap -p > prueba/6-final.png
+adb shell dumpsys notification --noredact > prueba/notificaciones-todo.txt
+grep -i -A14 "pkg=$PAQ" prueba/notificaciones-todo.txt > prueba/notificaciones.txt || true
+adb shell dumpsys alarm > prueba/alarmas-todo.txt
+grep -i -B2 -A8 "$PAQ" prueba/alarmas-todo.txt > prueba/alarmas.txt || true
+adb logcat -d > prueba/logcat-todo.txt
+grep -iE "Capacitor|chromium|Console|LocalNotification|AndroidRuntime" prueba/logcat-todo.txt | tail -400 > prueba/logcat.txt || true
+echo listo
