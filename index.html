@@ -287,6 +287,36 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .field small { display: block; font-size: 11px; color: var(--muted); }
 .field b { display: block; font-size: 17px; font-weight: 600; }
 
+/* ---------- semana: tira de días, agregar, editar, preguntar ---------- */
+.dias { display: flex; gap: 6px; overflow-x: auto; padding: 2px 20px 6px; scroll-padding-inline: 20px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.dias::-webkit-scrollbar { display: none; }
+.dia {
+  position: relative; flex: none; width: 46px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 7px 0 6px; border-radius: 16px; background: rgba(255, 255, 255, .6); scroll-snap-align: start;
+  transition: transform .15s ease, background .2s ease;
+}
+.dia:active { transform: scale(.94); }
+.dia-sem { font-size: 11px; font-weight: 700; color: var(--muted); }
+.dia-num { font-family: var(--serif); font-size: 18px; font-weight: 600; line-height: 1.15; }
+.dia-pts { display: flex; gap: 3px; height: 5px; }
+.dia-pts i { width: 5px; height: 5px; border-radius: 50%; background: var(--marca); }
+.dia.hoy { box-shadow: inset 0 0 0 1.5px var(--marca); }
+.dia.on { background: var(--marca); color: #fff; box-shadow: none; }
+.dia.on .dia-sem { color: #fff; }
+.dia.on .dia-pts i { background: var(--accion); }
+.agregar {
+  position: relative; margin-top: 12px; border-radius: 999px; border: 1.5px dashed rgba(42, 37, 71, .3);
+  background: rgba(255, 255, 255, .35); padding: 8px 14px; font-size: 13px; font-weight: 700; transition: transform .15s ease;
+}
+.agregar::after { content: ''; position: absolute; inset: -6px 0; }
+.agregar:active { transform: scale(.96); }
+.task-text { text-align: left; }
+.sheet.arriba .sheet-float { top: max(20px, env(safe-area-inset-top)); bottom: auto; }
+.hora-row { display: flex; align-items: center; gap: 8px; }
+.inp.falta { border-color: var(--marca); box-shadow: 0 0 0 3px var(--brillo); }
+.inp.falta::placeholder { color: var(--ink); }
+.preg-task { margin-top: 10px; text-align: center; font-size: 17px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+
 /* ---------- selector de hora tipo rueda ---------- */
 .wheel-wrap { position: relative; display: flex; justify-content: center; gap: 12px; }
 .wheel-hl { position: absolute; left: 12px; right: 12px; top: 88px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .7); pointer-events: none; z-index: 0; }
@@ -468,6 +498,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     <p id="now-line" class="nowline"></p>
   </header>
 
+  <nav id="dias" class="dias" aria-label="Días para armar la semana"></nav>
+
   <div class="top-stack">
     <div id="aviso" class="panel hide">
       <p id="aviso-txt" class="aviso-txt"></p>
@@ -578,6 +610,36 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   </div>
 </div>
 
+<!-- ===== agregar en una franja, o editar una tarea ===== -->
+<div id="hoja-tarea" class="sheet top arriba hide">
+  <div id="hoja-tarea-bg" class="sheet-bg"></div>
+  <div class="sheet-float" role="dialog" aria-modal="true" aria-labelledby="ht-title">
+    <p id="ht-title" class="float-title"></p>
+    <p id="ht-sub" class="float-sub"></p>
+    <input id="ht-input" class="inp mt12" type="text" maxlength="500" enterkeyhint="done" autocomplete="off" aria-label="Qué tenés que hacer" placeholder="¿Qué tenés que hacer?">
+    <div class="hora-row mt8">
+      <button id="ht-hora" type="button" class="field"><small>Hora fija (opcional)</small><b id="ht-hora-val">Sin hora</b></button>
+      <button id="ht-sinhora" type="button" class="btn line small hide">Quitar hora</button>
+    </div>
+    <div class="row2 mt16">
+      <button id="ht-cancel" type="button" class="btn line lg">Cancelar</button>
+      <button id="ht-ok" type="button" class="btn accion lg"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ¿en qué franja? (lo que se dijo sin franja ni hora) ===== -->
+<div id="preg" class="sheet top hide">
+  <div id="preg-bg" class="sheet-bg"></div>
+  <div class="sheet-float" role="dialog" aria-modal="true" aria-labelledby="preg-title">
+    <p id="preg-title" class="float-title">¿En qué franja?</p>
+    <p id="preg-task" class="preg-task"></p>
+    <p id="preg-sub" class="float-sub hide"></p>
+    <div id="preg-opts" class="opts"></div>
+    <button id="preg-cancel" type="button" class="btn line lg block mt12">Cancelar</button>
+  </div>
+</div>
+
 <!-- ===== selector de hora ===== -->
 <div id="picker" class="sheet top hide">
   <div id="picker-bg" class="sheet-bg"></div>
@@ -611,7 +673,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ===================== Zeroo Stress · núcleo =====================
    La app vive en src/. build.py junta los archivos en public/index.html,
    que es lo que se publica. Ese archivo no se edita a mano. */
-const APP_V = '1.2.0-prueba';
+const APP_V = '1.3.0-prueba';
 
 /* ---------- Firebase ----------
    Se copia de Firebase → ⚙ Configuración del proyecto → Tus apps → app web.
@@ -656,7 +718,6 @@ const mqQuieto = window.matchMedia ? window.matchMedia('(prefers-reduced-motion:
 const quietoTel = () => !!(mqQuieto && mqQuieto.matches);
 const NTFY = 'https://ntfy.sh';
 const PUSH_MAX_SEG = 70 * 3600;   // ntfy acepta hasta 3 días: dejamos margen
-const PROX_DIAS = 14;
 const MIN_MEDIODIA = 120;
 const WHEEL_ITEM_H = 44;
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -886,10 +947,14 @@ function disponibles(fecha, f = calc(), min = nowMin()) {
 
 /* ===================== interpretación del texto =====================
    Basada en reglas: es el respaldo de la futura IA y anda sin internet.
-   - Cada frase se analiza sola: una franja no contagia a otra frase salvo
-     que venga unida con "y" ("a la tarde cortar el pasto y regar").
+   - La franja dicha vale para lo que sigue en la misma enumeración ("a la
+     mañana comprar yerba, pagar la luz y regar"), hasta que se diga otra
+     franja, otra hora u otro día.
    - Entiende hoy, mañana, pasado mañana, días de la semana, fechas
      ("el 15 de diciembre", "15/12") y horas ("a las 10 y media").
+   - No adivina por la actividad: si no se dice franja ni hora, la tarea
+     sale marcada (preguntar) y la app pregunta con botones.
+   - Si no se dice el día, va al día que se está mirando en la tira.
    ========================================================== */
 
 const MESES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11 };
@@ -905,12 +970,9 @@ const RE_DIA = /(?<!\p{L})(?:(el\s+otro|el\s+pr[oó]ximo|pr[oó]ximo|para\s+el|e
 const RE_MARK = /(?<!\p{L})(?:(a\s+la|por\s+la|en\s+la|de\s+la|toda\s+la|esta|la|de|al)\s+)?(hoy|ma[ñn]ana|tarde|noche|madrugada|mediod[ií]a)(?!\p{L})/giu;
 const Y_NEXT = /^(?:ma[ñn]ana|hoy|pasado|despu[eé]s|luego|tambi[eé]n|adem[aá]s|tengo|hay\s+que|necesito|debo|a\s+la\s|por\s+la\s|esta\s|el\s+(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)|a\s+las?\s+\d)/i;
 
-const PERIOD_HINTS = [
-  ['noche',  /(dorm|acost|cena|cenar|descans|pel[ií]cula|serie)/i],
-  ['manana', /(temprano|cami[oó]n|desayun|gimnasio|turno|levant)/i],
-  ['tarde',  /(proyecto|avanz|trabaj|escrib|estudi|pasto|cort|reuni|s[uú]per|compr|limpi)/i],
-  ['noche',  /(leer|relaj|mam[aá]|familia)/i]
-];
+// Palabras que dicen la franja sin decir la hora. Solo de tiempo, nunca de
+// actividad ("comprar" no dice cuándo): lo que no dice cuándo, se pregunta.
+const PALABRAS_FRANJA = [['manana', /(?<!\p{L})temprano(?!\p{L})/iu]];
 
 const NO_VERBO = new Set(['bar', 'mar', 'lugar', 'hogar', 'altar', 'collar', 'azar', 'dolar', 'solar', 'celular', 'familiar',
   'militar', 'particular', 'escolar', 'popular', 'taller', 'super', 'mujer', 'placer', 'ayer', 'alfiler', 'elixir']);
@@ -1050,21 +1112,9 @@ function cleanChunk(s) {
   return capital(out);
 }
 
-function hintPeriod(text) {
-  for (const [period, re] of PERIOD_HINTS) if (re.test(text)) return period;
+function franjaPorPalabra(text) {
+  for (const [k, re] of PALABRAS_FRANJA) if (re.test(text)) return k;
   return null;
-}
-
-function balance(fecha, batch, f = calc(), min = nowMin()) {
-  const vis = disponibles(fecha, f, min);
-  if (!vis.length) return null;
-  const load = {};
-  vis.forEach(k => load[k] = 0);
-  [...tasks, ...batch].forEach(t => {
-    const p = resolveKey(t.franja, f);
-    if (t.fecha === fecha && load[p] !== undefined && OPEN.includes(t.estado)) load[p]++;
-  });
-  return vis.slice().sort((a, b) => (load[a] - load[b]) || (DIA_ORDER.indexOf(a) - DIA_ORDER.indexOf(b)))[0];
 }
 
 /* ---------- Acciones de contacto y lugar ---------- */
@@ -1160,11 +1210,13 @@ function buildTask(texto, franja, fecha, hora) {
   };
 }
 
-function parseInput(raw) {
+// opts.dia: el día que se está mirando en la tira (si no se dice el día, va ahí)
+function parseInput(raw, opts = {}) {
   const f = calc();
   const hoy = todayKey();
   const manana = tomorrowKey();
   const now = nowMin();
+  const vista = opts.dia && opts.dia > hoy ? opts.dia : hoy;
   const planif = aj.planificacion.noche_a_manana;
   const created = [];
 
@@ -1173,7 +1225,6 @@ function parseInput(raw) {
     let runFranja = null;   // y la franja también, hasta que se diga otra cosa
 
     for (const part of splitSoft(run)) {
-      if (!part.joinY) runFranja = null;   // la franja solo se hereda dentro de "X y Y"
       let seg = ' ' + part.text.trim() + ' ';
       let fecha = null;
       let hora = null;
@@ -1207,29 +1258,33 @@ function parseInput(raw) {
       const texto = cleanChunk(seg);
       if (!texto) continue;
 
-      // Franja: la hora manda; después lo dicho; después lo heredado; después las pistas
+      // Franja: la hora manda; después lo dicho; después lo heredado; después
+      // una palabra de tiempo ("temprano"). Nunca se adivina por la actividad.
       let franja = null;
       if (hora !== null) franja = franjaForHora(hora, f);
       else if (mk.franja) franja = mk.franja;
       if (franja === 'madrugada' && hora === null && !f.madrugada.activa) franja = 'manana';
       if (hora !== null || mk.franja) runFranja = franja;
       else if (runFranja) franja = runFranja;
-      if (!franja) franja = hintPeriod(texto);
+      if (!franja) { franja = franjaPorPalabra(texto); if (franja) runFranja = franja; }
 
-      // Día cuando no se dijo
+      // Día cuando no se dijo: el que se está mirando; si es hoy, lo que ya pasó va para mañana
       if (!diaDicho) {
-        if (hora !== null) fecha = hora <= now ? manana : hoy;
+        if (vista !== hoy) fecha = vista;
+        else if (hora !== null) fecha = hora <= now ? manana : hoy;
         else if (franja) fecha = franjaEnded(franja, f, now) ? manana : hoy;
         else if (planif && now >= f.noche.start) fecha = manana;
         else fecha = hoy;
       }
 
+      const t = buildTask(texto, franja, fecha, hora);
       if (!franja) {
-        franja = balance(fecha, created, f, now);
-        if (!franja) { fecha = manana; franja = balance(fecha, created, f, now); }
+        // Sin franja ni hora: la app pregunta. Si hoy ya no queda ninguna franja, es para mañana.
+        if (t.fecha === hoy && !disponibles(hoy, f, now).length) t.fecha = manana;
+        t.preguntar = true;
+        t.dia_dicho = diaDicho;
       }
-
-      created.push(buildTask(texto, franja || 'manana', fecha, hora));
+      created.push(t);
     }
   }
   return created;
@@ -1324,8 +1379,14 @@ function descartar(t) {
   guardarTarea(t);
 }
 
+// El día siguiente al de la tarea (para las de hoy, mañana)
+function diaSiguiente(t) {
+  const base = t.fecha > todayKey() ? t.fecha : todayKey();
+  return dateKey(addDays(keyToDate(base), 1));
+}
+
 function moveToTomorrowManana(t) {
-  t.fecha = tomorrowKey();
+  t.fecha = diaSiguiente(t);
   t.franja = 'manana';
   t.hora_fija = null;
   t.estado = 'pospuesta';
@@ -1373,22 +1434,22 @@ function posponerA(t, opt) {
   t.veces_pospuesta++;
   if (opt === 'manana_sig') {
     moveToTomorrowManana(t);
-    msg = 'Queda para mañana.';
+    msg = `Queda para ${cuando(t.fecha)}.`;
   } else {
     t.estado = 'pospuesta';
     t.franja = opt;
     t.hora_fija = null;
-    msg = `Queda para ${minus(META[opt].luego)}.`;
+    msg = `Queda para ${minus(etiquetaFranja(t.fecha, opt))}.`;
   }
   logEvent('accion_tarea', { accion: 'posponer_elegido', de: antes, a: opt, con_hora: false });
   guardarTarea(t);
   return msg;
 }
 
-// Después de posponer: si sigue siendo de hoy, cae en su franja nueva y la
-// franja se ilumina; si pasó a otro día, se va a Próximamente sin más.
+// Después de posponer: si sigue en el día que estás mirando, cae en su franja
+// nueva y la franja se ilumina; si pasó a otro día, se ilumina ese día en la tira.
 function caeEnSuFranja(t) {
-  if (t.fecha !== todayKey()) return;
+  if (t.fecha !== vistaKey()) { diasBrillan.add(t.fecha); return; }
   setPending(t.id, 'aterriza');
   brillar.add(resolveKey(t.franja, calc()));
 }
@@ -1396,17 +1457,18 @@ function caeEnSuFranja(t) {
 function posponerOpciones(t) {
   const f = calc();
   const min = nowMin();
+  const esHoy = t.fecha <= todayKey();   // las de otro día se mueven dentro de ese día
   const opts = [];
-  if (t.hora_fija !== null) opts.push({ id: 'mas15', label: 'En 15 minutos', sub: fmt(t.hora_fija + 15) });
+  if (esHoy && t.hora_fija !== null) opts.push({ id: 'mas15', label: 'En 15 minutos', sub: fmt(t.hora_fija + 15) });
   const cur = resolveKey(t.franja, f);
   for (const k of DIA_ORDER) {
     if (k === 'mediodia' && !f.mediodia.usable) continue;
     if (ORDER.indexOf(k) < ORDER.indexOf(cur)) continue;
     if (k === cur && t.hora_fija === null) continue;
-    if (franjaEnded(k, f, min)) continue;
-    opts.push({ id: k, label: META[k].luego, sub: `${fmt(f[k].start)} a ${fmt(franjaEnd(k, f))}` });
+    if (esHoy && franjaEnded(k, f, min)) continue;
+    opts.push({ id: k, label: esHoy ? META[k].luego : etiquetaFranja(t.fecha, k), sub: `${fmt(f[k].start)} a ${fmt(franjaEnd(k, f))}` });
   }
-  opts.push({ id: 'manana_sig', label: 'Mañana', sub: capital(fechaCorta(tomorrowKey())) });
+  opts.push({ id: 'manana_sig', label: esHoy ? 'Mañana' : 'Al día siguiente', sub: capital(fechaCorta(diaSiguiente(t))) });
   return opts;
 }
 
@@ -2259,7 +2321,7 @@ function taskHTML(t) {
     <div class="task${done ? ' done' : ''}" data-tid="${t.id}">
       <div class="task-row">
         <button type="button" class="check" data-hecha="${t.id}" aria-label="${done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${CHK_SVG}</button>
-        <p class="task-text">${hora}<span class="txt">${esc(t.texto)}</span></p>
+        <button type="button" class="task-text" data-editar="${t.id}" aria-label="Editar: ${esc(t.texto)}${t.hora_fija !== null ? ', a las ' + fmt(t.hora_fija) : ''}">${hora}<span class="txt">${esc(t.texto)}</span></button>
         <button type="button" class="iconx star${t.prioritaria ? ' on' : ''}" data-prio="${t.id}" aria-label="Prioritaria" aria-pressed="${t.prioritaria ? 'true' : 'false'}">★</button>
         <button type="button" class="iconx" data-del="${t.id}" aria-label="Descartar">×</button>
       </div>
@@ -2267,7 +2329,7 @@ function taskHTML(t) {
     </div>`;
 }
 
-function cardHTML(k, items, f, diaTxt, actual, demora) {
+function cardHTML(k, items, f, diaTxt, actual, demora, agregar = true) {
   const m = META[k];
   // demora: si la tarjeta está entrando, cuánto le falta (negativo = ya empezó)
   const entra = demora !== null && demora !== undefined;
@@ -2284,16 +2346,20 @@ function cardHTML(k, items, f, diaTxt, actual, demora) {
       </div>
       <p class="card-sub">${esc(diaTxt)} · ${fmt(franjaStart(k, f))} a ${fmt(franjaEnd(k, f))}</p>
       <div class="tasks">${festejoHTML(k)}${body}</div>
+      ${agregar ? `<button type="button" class="agregar" data-agregar="${k}">+ Agregar ${AGREGAR_A[k]}</button>` : ''}
     </section>`;
 }
 
 function render() {
   if (!appAbierta) return;
   const hoy = todayKey();
+  const dia = vistaKey();
+  const esHoy = dia === hoy;
   const f = calc();
-  const actual = franjaOfTime(nowMin(), f);
-  const list = tasks.filter(t => t.fecha === hoy && t.estado !== 'descartada');
-  const diaTxt = diaTexto();
+  const min = nowMin();
+  const actual = esHoy ? franjaOfTime(min, f) : null;
+  const list = tasks.filter(t => t.fecha === dia && t.estado !== 'descartada');
+  const diaTxt = esHoy ? diaTexto() : textoDia(dia);
 
   const keys = ORDER.filter(k => {
     if (k === 'madrugada') return f.madrugada.activa || list.some(t => t.franja === 'madrugada');
@@ -2313,19 +2379,22 @@ function render() {
     const items = list
       .filter(t => resolveKey(t.franja, f) === k)
       .sort((a, b) => ((b.prioritaria ? 1 : 0) - (a.prioritaria ? 1 : 0)) || ((a.hora_fija ?? 9999) - (b.hora_fija ?? 9999)) || String(a.creada_en || '').localeCompare(String(b.creada_en || '')));
-    return cardHTML(k, items, f, diaTxt, actual, pasado === null ? null : i * 80 - pasado);
+    // En las franjas de hoy que ya terminaron no se agrega (lo pendiente de ahí ya pasó a la siguiente)
+    return cardHTML(k, items, f, diaTxt, actual, pasado === null ? null : i * 80 - pasado, !(esHoy && franjaEnded(k, f, min)));
   }).join('');
 
   let extras = '';
   if (!f.madrugada.activa) extras += '<button type="button" class="chip" data-activar="madrugada">+ Madrugada</button>';
   if (!f.mediodia.usable) extras += '<button type="button" class="chip" data-activar="mediodia">+ Mediodía</button>';
-  const vacio = !list.length
+  const vacio = esHoy && !list.length
     ? `<button type="button" class="chip example" id="example">Probá: "${esc(DEMO_PHRASES[0].slice(0, 42))}…"</button>`
     : '';
 
   const board = $('#board');
   board.innerHTML = cards + (extras ? `<div class="extras">${extras}</div>` : '') + vacio;
+  renderDias();
   renderProx();
+  if (!busy) $('#input').placeholder = placeholderInput();
 
   aplicarMovimiento();
   const caidas = [];
@@ -2359,14 +2428,12 @@ function revelar(el, otros) {
   window.scrollBy({ top: dy, behavior: suave ? 'smooth' : 'auto' });
 }
 
-/* ---------- próximamente: tareas de otros días ---------- */
+/* ---------- más adelante: lo que queda después de la tira de días ---------- */
 function renderProx() {
   const wrap = $('#prox');
-  const hoy = todayKey();
   const manana = tomorrowKey();
-  const lim = dateKey(addDays(new Date(), PROX_DIAS));
   const list = tasks
-    .filter(t => t.fecha > hoy && OPEN.includes(t.estado))
+    .filter(t => t.fecha > finTira() && OPEN.includes(t.estado))
     .sort((a, b) => a.fecha.localeCompare(b.fecha) || ((a.hora_fija ?? 9999) - (b.hora_fija ?? 9999)));
 
   if (!list.length) { wrap.classList.add('hide'); wrap.innerHTML = ''; return; }
@@ -2378,8 +2445,6 @@ function renderProx() {
       <span class="prox-txt">${esc(t.texto)}</span>
       <button type="button" class="iconx" data-prox-del="${t.id}" aria-label="Quitar">×</button>
     </li>`;
-  const cerca = list.filter(t => t.fecha <= lim);
-  const lejos = list.filter(t => t.fecha > lim);
   const primera = list[0];
 
   wrap.classList.remove('hide');
@@ -2387,14 +2452,12 @@ function renderProx() {
     <div class="prox">
       <button type="button" id="prox-toggle" class="prox-toggle" aria-expanded="${proxOpen}">
         <span style="min-width:0">
-          <span class="prox-title">Próximamente</span>
+          <span class="prox-title">Más adelante</span>
           ${proxOpen ? '' : `<span class="prox-peek">${esc(dia(primera.fecha))}: ${esc(primera.texto)}</span>`}
         </span>
         <span class="prox-ver">${proxOpen ? 'ocultar' : 'ver'}</span>
       </button>
-      ${proxOpen ? `
-        ${cerca.length ? `<ul class="prox-list">${cerca.map(linea).join('')}</ul>` : ''}
-        ${lejos.length ? `<p class="prox-label">MÁS ADELANTE</p><ul class="prox-list">${lejos.map(linea).join('')}</ul>` : ''}` : ''}
+      ${proxOpen ? `<ul class="prox-list">${list.map(linea).join('')}</ul>` : ''}
     </div>`;
 }
 
@@ -2444,9 +2507,19 @@ function updateClock() {
   const d = new Date();
   $('#clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
   $('#date').textContent = capital(d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const linea = $('#now-line');
+  if (!vistaEsHoy()) {
+    // Se arma una sola vez por día elegido: así el pulso del reloj no reemplaza el botón mientras lo tocás
+    if (linea.dataset.dia !== vistaKey()) {
+      linea.dataset.dia = vistaKey();
+      linea.innerHTML = `Armando el ${esc(textoDiaLargo(vistaKey()))} · <button type="button" id="volver-hoy" class="lnk">Volver a hoy</button>`;
+    }
+    return;
+  }
+  delete linea.dataset.dia;
   const f = calc();
   const k = franjaOfTime(nowMin(), f);
-  $('#now-line').textContent = k
+  linea.textContent = k
     ? `Ahora estás en ${META[k].nombre} · termina a las ${fmt(franjaEnd(k, f))}`
     : 'Tu día ya cerró. Lo pendiente pasa a mañana.';
 }
@@ -2488,7 +2561,7 @@ function setBusy(state) {
   if (state) ponerCara('ordenando');
   const input = $('#input');
   input.disabled = state;
-  input.placeholder = state ? 'Ordenando tu día…' : 'Dicta o escribe tu día sin orden...';
+  input.placeholder = state ? 'Ordenando tu día…' : placeholderInput();
 }
 
 /* ===================== menú de ajustes ===================== */
@@ -2694,20 +2767,30 @@ async function borrarDatosPrueba() {
   toast('Datos de prueba borrados.');
 }
 
-/* ===================== selector de hora tipo rueda ===================== */
-function openPicker(k, field) {
-  const prop = field === 'start' ? 'inicio' : 'fin';
-  pickerTarget = { k, prop };
-  const cur = draft.franjas[k][prop];
-  const h = Math.floor(cur / 60) % 24;
-  const m = (Math.round((cur % 60) / 5) * 5) % 60;
+/* ===================== selector de hora tipo rueda =====================
+   Sirve para los horarios de las franjas y para la hora fija de una tarea.
+   horas: las que muestra la rueda (al agregar en una franja, solo las suyas). */
+function abrirRueda({ titulo, horas = HOURS, min = 0, alElegir }) {
+  let h = Math.floor(min / 60) % 24;
+  const m = Math.min(55, Math.round((min % 60) / 5) * 5);
+  if (!horas.includes(h)) h = horas[0];
   pickerVal = { h, m };
-  $('#picker-title').textContent = `${META[k].title} · ${field === 'start' ? 'Inicio' : 'Fin'}`;
+  pickerTarget = { alElegir };
+  $('#picker-title').textContent = titulo;
   const wrap = $('#wheel-wrap');
   wrap.innerHTML = '<div class="wheel-hl"></div>';
-  wrap.appendChild(buildWheel(HOURS, h, v => { pickerVal.h = v; }));
+  wrap.appendChild(buildWheel(horas, horas.indexOf(h), v => { pickerVal.h = v; }));
   wrap.appendChild(buildWheel(MINUTES, MINUTES.indexOf(m), v => { pickerVal.m = v; }));
   $('#picker').classList.remove('hide');
+}
+
+function openPicker(k, field) {
+  const prop = field === 'start' ? 'inicio' : 'fin';
+  abrirRueda({
+    titulo: `${META[k].title} · ${field === 'start' ? 'Inicio' : 'Fin'}`,
+    min: draft.franjas[k][prop],
+    alElegir: v => { draft.franjas[k][prop] = v; renderConfig(); }
+  });
 }
 
 function buildWheel(values, selIdx, onChange) {
@@ -2943,6 +3026,329 @@ function festejoHTML(k) {
     </div>`;
 }
 
+/* ===================== semana =====================
+   Una tira de días arriba del tablero (hoy y los 13 siguientes): tocás un
+   día y ves sus franjas igual que hoy, para armar la semana de antemano y
+   después ir sacando y poniendo cosas a medida que pasan.
+   - Cada franja tiene "+ Agregar": texto y, si querés, hora fija.
+   - Tocando una tarea se corrige su texto o su hora.
+   - Lo que se escribe abajo va al día que se está mirando. Si no dice
+     franja ni hora, la app pregunta con botones: nunca adivina. */
+
+const DIAS_TIRA = 14;
+let diaVista = null;              // null = hoy
+const diasBrillan = new Set();    // días de la tira que recibieron algo (se iluminan una vez)
+let hojaTarea = null;             // { modo: 'nueva' | 'editar', dia, k, id, hora }
+let preguntas = null;             // { todas, cola, i }
+
+const A_LA = { madrugada: 'de madrugada', manana: 'a la mañana', mediodia: 'al mediodía', tarde: 'a la tarde', noche: 'a la noche' };
+const AGREGAR_A = { madrugada: 'a la Madrugada', manana: 'a la Mañana', mediodia: 'al Mediodía', tarde: 'a la Tarde', noche: 'a la Noche' };
+
+// El día que se está mirando (hoy si no se eligió otro, o si el elegido ya pasó)
+function vistaKey() {
+  const hoy = todayKey();
+  if (!diaVista || diaVista <= hoy) { diaVista = null; return hoy; }
+  return diaVista;
+}
+const vistaEsHoy = () => vistaKey() === todayKey();
+const finTira = () => dateKey(addDays(new Date(), DIAS_TIRA - 1));
+const diasDesdeHoy = k => Math.round((keyToDate(k) - keyToDate(todayKey())) / 86400000);
+const nombreDia = k => keyToDate(k).toLocaleDateString('es-AR', { weekday: 'long' });
+
+// "Martes 29"
+function textoDia(k) {
+  return capital(keyToDate(k).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' }).replace(/,/g, ''));
+}
+// "martes 29 de diciembre"
+function textoDiaLargo(k) {
+  return keyToDate(k).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/,/g, '');
+}
+// "Esta tarde", "Mañana a la tarde", "Martes a la tarde"
+function etiquetaFranja(fecha, k) {
+  if (fecha === todayKey()) return META[k].luego;
+  if (fecha === tomorrowKey()) return 'Mañana ' + A_LA[k];
+  return capital(nombreDia(fecha)) + ' ' + A_LA[k];
+}
+function placeholderInput() {
+  return vistaEsHoy() ? 'Dicta o escribe tu día sin orden...' : `Dicta o escribe lo del ${textoDia(vistaKey()).toLowerCase()}...`;
+}
+
+/* ---------- la tira de días ---------- */
+function renderDias() {
+  const nav = $('#dias');
+  if (!nav) return;
+  const vista = vistaKey();
+  let html = '';
+  for (let i = 0; i < DIAS_TIRA; i++) {
+    const k = dateKey(addDays(new Date(), i));
+    const n = tasks.filter(t => t.fecha === k && OPEN.includes(t.estado)).length;
+    const sem = i === 0 ? 'Hoy' : capital(keyToDate(k).toLocaleDateString('es-AR', { weekday: 'short' }).replace(/\./g, ''));
+    const nombre = (i === 0 ? 'Hoy, ' + textoDia(k).toLowerCase() : textoDia(k)) + (n ? `, ${n} pendiente${n > 1 ? 's' : ''}` : '');
+    // Puntitos (hasta tres) para ver de un vistazo qué días tienen cosas; sin números ni rojo
+    html += `<button type="button" class="dia${k === vista ? ' on' : ''}${i === 0 ? ' hoy' : ''}" data-dia="${k}" aria-pressed="${k === vista}" aria-label="${esc(nombre)}">`
+      + `<span class="dia-sem">${esc(sem)}</span><span class="dia-num">${keyToDate(k).getDate()}</span>`
+      + `<span class="dia-pts" aria-hidden="true">${'<i></i>'.repeat(Math.min(n, 3))}</span></button>`;
+  }
+  nav.innerHTML = html;
+  diasBrillan.forEach(k => { const b = nav.querySelector(`[data-dia="${k}"]`); if (b) b.classList.add('brilla'); });
+  diasBrillan.clear();
+  // Que el día elegido quede a la vista dentro de la tira
+  const on = nav.querySelector('.dia.on');
+  if (on) {
+    const izq = on.offsetLeft - nav.offsetLeft, der = izq + on.offsetWidth;
+    if (izq < nav.scrollLeft) nav.scrollLeft = izq - 20;
+    else if (der > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = der - nav.clientWidth + 20;
+  }
+}
+
+function verDia(k) {
+  const nuevo = !k || k <= todayKey() ? null : k;
+  if (nuevo === diaVista) return;
+  diaVista = nuevo;
+  logEvent('ver_dia', { dias_adelante: diasDesdeHoy(vistaKey()) });
+  entradaDesde = performance.now();   // las franjas del día entran suaves, como al abrir
+  render();
+  updateClock();
+  updateButtons();
+}
+
+/* ---------- guardar lo anotado ---------- */
+function mensajeGuardado(lista) {
+  const vista = vistaKey();
+  const f = calc();
+  const aca = lista.filter(t => t.fecha === vista);
+  const otras = lista.filter(t => t.fecha !== vista);
+  const fechas = [...new Set(otras.map(t => t.fecha))];
+  const donde = fechas.length === 1 ? cuando(fechas[0]) : null;
+  if (!aca.length) return donde ? `Listo, lo guardé para ${donde}.` : 'Listo, lo guardé en sus días.';
+  const usados = [...new Set(aca.map(t => META[resolveKey(t.franja, f)].nombre.toLowerCase()))];
+  const legible = usados.length > 1 ? usados.slice(0, -1).join(', ') + ' y ' + usados.slice(-1) : usados[0];
+  const resto = !otras.length ? '' : donde ? ` Lo demás quedó para ${donde}.` : ' Lo demás quedó en sus días.';
+  // Mirando otro día, se aclara cuál ("en tarde (martes 29)")
+  const cual = vista === todayKey() ? '' : ` (${textoDia(vista).toLowerCase()})`;
+  return `Listo, lo acomodé en ${legible}${cual}.` + resto;
+}
+
+// Suma las tareas, las hace caer en su franja (o ilumina su día en la tira) y lo dice
+function terminarCaptura(lista, sinUbicar = []) {
+  const aviso = sinUbicar.length ? ` No anoté: ${sinUbicar.map(t => minus(t.texto)).join(', ')} (quedó escrito abajo).` : '';
+  if (!lista.length) { caraReposo(); if (aviso) toast(aviso.trim()); return; }
+  agregarTareas(lista);
+  const vista = vistaKey();
+  const f = calc();
+  for (const t of lista) {
+    if (t.fecha === vista) { setPending(t.id, 'aterriza'); brillar.add(resolveKey(t.franja, f)); }
+    else diasBrillan.add(t.fecha);
+  }
+  ponerCara(caraBase() === 'dormido' ? 'dormido' : 'tranquilo', { cierra: caraBase() !== 'dormido', otra: true });
+  render();
+  queueSync();
+  toast(mensajeGuardado(lista) + aviso);
+}
+
+/* ---------- agregar desde una franja, o editar una tarea ---------- */
+function horasDeFranja(k, f = calc()) {
+  const ini = franjaStart(k, f);
+  let fin = franjaEnd(k, f);
+  if (fin <= ini) fin += 1440;
+  const out = [];
+  for (let m = ini - (ini % 60); m < fin; m += 60) out.push((m / 60) % 24);
+  return out;
+}
+
+// Hora que se propone al abrir la rueda: el próximo cuarto de hora si es la franja de ahora; si no, su inicio
+function horaSugerida(k, dia, f = calc()) {
+  const ini = franjaStart(k, f);
+  let fin = franjaEnd(k, f);
+  if (fin <= ini) fin += 1440;
+  if (dia === todayKey() && franjaOfTime(nowMin(), f) === k) {
+    const prox = Math.ceil((nowMin() + 1) / 15) * 15;
+    if (prox < fin) return prox % 1440;
+  }
+  return ini;
+}
+
+function abrirHojaTarea() {
+  pintarHoraHoja();
+  $('#hoja-tarea').classList.remove('hide');
+}
+
+function abrirNueva(k) {
+  const dia = vistaKey();
+  const f = calc();
+  hojaTarea = { modo: 'nueva', dia, k, hora: null };
+  $('#ht-title').textContent = `Agregar ${AGREGAR_A[k]}`;
+  $('#ht-sub').textContent = `${dia === todayKey() ? 'Hoy' : textoDia(dia)} · ${fmt(franjaStart(k, f))} a ${fmt(franjaEnd(k, f))}`;
+  $('#ht-input').value = '';
+  $('#ht-input').classList.remove('falta');
+  $('#ht-ok').textContent = 'Agregar';
+  abrirHojaTarea();
+  $('#ht-input').focus();
+}
+
+function abrirEditar(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  const k = resolveKey(t.franja, calc());
+  hojaTarea = { modo: 'editar', id, dia: t.fecha, k, hora: t.hora_fija };
+  $('#ht-title').textContent = 'Editar tarea';
+  $('#ht-sub').textContent = `${t.fecha === todayKey() ? 'Hoy' : textoDia(t.fecha)} · ${META[k].nombre}`;
+  $('#ht-input').value = t.texto;
+  $('#ht-input').classList.remove('falta');
+  $('#ht-ok').textContent = 'Guardar';
+  abrirHojaTarea();
+}
+
+function pintarHoraHoja() {
+  const h = hojaTarea ? hojaTarea.hora : null;
+  $('#ht-hora-val').textContent = h === null ? 'Sin hora' : fmt(h);
+  $('#ht-sinhora').classList.toggle('hide', h === null);
+}
+
+function elegirHoraHoja() {
+  const h = hojaTarea;
+  if (!h) return;
+  const f = calc();
+  abrirRueda({
+    titulo: 'Hora fija',
+    // Al agregar en una franja, la rueda muestra solo las horas de esa franja
+    horas: h.modo === 'nueva' ? horasDeFranja(h.k, f) : HOURS,
+    min: h.hora !== null ? h.hora : horaSugerida(h.k, h.dia, f),
+    alElegir: m => { h.hora = m; pintarHoraHoja(); }
+  });
+}
+
+function cerrarHojaTarea() {
+  $('#hoja-tarea').classList.add('hide');
+  $('#ht-input').blur();
+  hojaTarea = null;
+}
+
+function guardarHojaTarea() {
+  const h = hojaTarea;
+  if (!h) return;
+  const texto = $('#ht-input').value.replace(/\s+/g, ' ').trim();
+  // Vacía no se guarda: el cuadro lo marca ahí mismo (un aviso arriba taparía el título)
+  if (!texto) { $('#ht-input').classList.add('falta'); $('#ht-input').focus(); return; }
+  cerrarHojaTarea();
+  if (h.modo === 'nueva') crearEnFranja(texto, h.dia, h.k, h.hora);
+  else editarTarea(h.id, texto, h.hora);
+}
+
+// Lo escrito en "+ Agregar" queda en ese día y esa franja (salvo que tenga una hora de otra franja)
+function crearEnFranja(texto, dia, k, hora) {
+  const f = calc();
+  let lista = [];
+  try { lista = parseInput(texto, { dia }); }
+  catch (e) { logEvent('error', { msg: String(e && e.message), donde: 'parser', texto }); }
+  if (!lista.length) lista = [buildTask(capital(texto), k, dia, null)];
+  for (const t of lista) {
+    delete t.preguntar;
+    delete t.dia_dicho;
+    t.fecha = dia;
+    t.origen = 'franja';
+    if (hora !== null) t.hora_fija = hora;
+    t.franja = t.hora_fija !== null ? franjaForHora(t.hora_fija, f) : k;
+  }
+  logEvent('agregar_en_franja', { texto, franja: k, dias_adelante: diasDesdeHoy(dia), con_hora: lista.some(t => t.hora_fija !== null), tareas: lista.length });
+  terminarCaptura(lista);
+}
+
+function editarTarea(id, texto, hora) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  const f = calc();
+  const nuevo = capital(texto);
+  const cambioTexto = nuevo !== t.texto;
+  const cambioHora = hora !== t.hora_fija;
+  if (!cambioTexto && !cambioHora) return;
+  const antes = resolveKey(t.franja, f);
+  if (cambioTexto) { t.texto = nuevo; t.acciones = extractActions(nuevo); }
+  if (cambioHora) {
+    t.hora_fija = hora;
+    if (hora !== null) t.franja = franjaForHora(hora, f);
+    // Hora nueva = aviso nuevo, sin el "recordatorio" de lo pospuesto
+    t.veces_pospuesta = 0;
+    if (t.estado === 'pospuesta') t.estado = 'pendiente';
+  }
+  const ahora = resolveKey(t.franja, f);
+  logEvent('editar_tarea', { cambio_texto: cambioTexto, cambio_hora: cambioHora, con_hora: t.hora_fija !== null, cambio_franja: ahora !== antes, dias_adelante: diasDesdeHoy(t.fecha) });
+  guardarTarea(t);
+  if (t.fecha === vistaKey()) {
+    setPending(t.id, 'aterriza');
+    if (ahora !== antes) brillar.add(ahora);
+  }
+  render();
+  queueSync();
+  toast(ahora !== antes ? `Listo, pasó ${A_LA[ahora]}.` : 'Listo, la cambié.');
+}
+
+/* ---------- "¿en qué franja?" ----------
+   Lo que no dice franja ni hora se pregunta, una tarea por vez. Lo demás
+   espera y se anota todo junto al final. Si cancelás, lo que faltaba
+   ubicar no se anota: queda escrito abajo para corregirlo. */
+function preguntarFranjas(lista) {
+  preguntas = { todas: lista, cola: lista.filter(t => t.preguntar), i: 0 };
+  ponerCara('escucha');
+  mostrarPregunta();
+}
+
+function opcionesPregunta(t, f = calc()) {
+  const hoy = todayKey();
+  const min = nowMin();
+  const deDia = fecha => ORDER
+    .filter(k => (k !== 'madrugada' || f.madrugada.activa) && (k !== 'mediodia' || f.mediodia.usable) && (fecha !== hoy || !franjaEnded(k, f, min)))
+    .map(k => ({ k, fecha, label: etiquetaFranja(fecha, k), sub: `${fmt(franjaStart(k, f))} a ${fmt(franjaEnd(k, f))}` }));
+  let opts = deDia(t.fecha);
+  // A la noche, lo que no dice el día va para mañana (Ajustes → Planificar), pero igual se ofrece lo que queda de hoy
+  if (!t.dia_dicho && t.fecha !== hoy && vistaEsHoy()) opts = deDia(hoy).concat(opts);
+  return opts;
+}
+
+function mostrarPregunta() {
+  const p = preguntas;
+  const t = p.cola[p.i];
+  $('#preg-task').textContent = t.texto;
+  $('#preg-sub').textContent = p.cola.length > 1 ? `${p.i + 1} de ${p.cola.length}` : '';
+  $('#preg-sub').classList.toggle('hide', p.cola.length < 2);
+  $('#preg-opts').innerHTML = opcionesPregunta(t).map(o =>
+    `<button type="button" class="opt" data-preg="${o.k}" data-fecha="${o.fecha}"><b>${esc(o.label)}</b><span>${esc(o.sub)}</span></button>`).join('');
+  $('#preg').classList.remove('hide');
+}
+
+function responderPregunta(k, fecha) {
+  const p = preguntas;
+  if (!p) return;
+  const t = p.cola[p.i];
+  t.franja = k;
+  t.fecha = fecha;
+  delete t.preguntar;
+  delete t.dia_dicho;
+  logEvent('pregunta_franja', { texto: t.texto, eligio: k, dias_adelante: diasDesdeHoy(fecha), de: p.cola.length });
+  p.i++;
+  if (p.i < p.cola.length) { mostrarPregunta(); return; }
+  cerrarPreguntas();
+  terminarCaptura(p.todas);
+}
+
+function cancelarPreguntas() {
+  const p = preguntas;
+  if (!p) return;
+  const sinUbicar = p.cola.slice(p.i);
+  const listas = p.todas.filter(t => !sinUbicar.includes(t));
+  listas.forEach(t => { delete t.preguntar; delete t.dia_dicho; });
+  logEvent('pregunta_cancelada', { quedaron: sinUbicar.length, de: p.cola.length });
+  cerrarPreguntas();
+  $('#input').value = sinUbicar.map(t => t.texto).join(', ');
+  updateButtons();
+  terminarCaptura(listas, sinUbicar);
+}
+
+function cerrarPreguntas() {
+  $('#preg').classList.add('hide');
+  preguntas = null;
+}
+
 /* ===================== flujo principal ===================== */
 
 async function submitText(raw) {
@@ -2954,37 +3360,21 @@ async function submitText(raw) {
   await wait(500);
 
   let created = [];
-  try { created = parseInput(text); }
+  try { created = parseInput(text, { dia: vistaKey() }); }
   catch (e) { logEvent('error', { msg: String(e && e.message), donde: 'parser', texto: text }); }
   setBusy(false);
 
   logEvent('captura', {
     texto: text,
     tareas: created.length,
-    resultado: created.map(t => ({ texto: t.texto, fecha: t.fecha, franja: t.franja, hora: t.hora_fija !== null ? fmt(t.hora_fija) : null }))
+    dias_adelante: diasDesdeHoy(vistaKey()),
+    resultado: created.map(t => ({ texto: t.texto, fecha: t.fecha, franja: t.franja, hora: t.hora_fija !== null ? fmt(t.hora_fija) : null, preguntar: !!t.preguntar }))
   });
 
   if (!created.length) { caraReposo(); toast('No encontré nada que hacer. Probá de nuevo cuando quieras.'); return; }
-  ponerCara(caraBase() === 'dormido' ? 'dormido' : 'tranquilo', { cierra: caraBase() !== 'dormido', otra: true });
-
-  agregarTareas(created);
-  const hoy = todayKey();
-  const fx = calc();
-  created.filter(t => t.fecha === hoy).forEach(t => { setPending(t.id, 'aterriza'); brillar.add(resolveKey(t.franja, fx)); });
-  render();
-  queueSync();
-
-  const hoyList = created.filter(t => t.fecha === hoy);
-  const otras = created.filter(t => t.fecha !== hoy);
-  if (!hoyList.length) {
-    const fechas = [...new Set(otras.map(t => t.fecha))];
-    toast(fechas.length === 1 ? `Listo, lo guardé para ${cuando(fechas[0])}.` : 'Listo, lo guardé en Próximamente.');
-    return;
-  }
-  const f = calc();
-  const usados = [...new Set(hoyList.map(t => META[resolveKey(t.franja, f)].nombre.toLowerCase()))];
-  const legible = usados.length > 1 ? usados.slice(0, -1).join(', ') + ' y ' + usados.slice(-1) : usados[0];
-  toast(`Listo, lo acomodé en ${legible}.` + (otras.length ? ' Lo demás quedó en Próximamente.' : ''));
+  // Lo que no dice franja ni hora se pregunta con botones; después se anota todo junto
+  if (created.some(t => t.preguntar)) { preguntarFranjas(created); return; }
+  terminarCaptura(created);
 }
 
 /* ---------- dictado por voz ---------- */
@@ -3082,6 +3472,26 @@ $('#input').addEventListener('input', updateButtons);
 $('#mic').addEventListener('click', startDictation);
 $('#personaje').addEventListener('click', saludar);
 
+// Semana: tira de días, volver a hoy, agregar en una franja, editar, "¿en qué franja?"
+$('#dias').addEventListener('click', e => {
+  const b = e.target.closest('[data-dia]');
+  if (b) verDia(b.dataset.dia);
+});
+$('#now-line').addEventListener('click', e => { if (e.target.closest('#volver-hoy')) verDia(null); });
+$('#ht-hora').addEventListener('click', elegirHoraHoja);
+$('#ht-sinhora').addEventListener('click', () => { if (hojaTarea) { hojaTarea.hora = null; pintarHoraHoja(); } });
+$('#ht-ok').addEventListener('click', guardarHojaTarea);
+$('#ht-cancel').addEventListener('click', cerrarHojaTarea);
+$('#hoja-tarea-bg').addEventListener('click', cerrarHojaTarea);
+$('#ht-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); guardarHojaTarea(); } });
+$('#ht-input').addEventListener('input', () => $('#ht-input').classList.remove('falta'));
+$('#preg-opts').addEventListener('click', e => {
+  const b = e.target.closest('[data-preg]');
+  if (b) responderPregunta(b.dataset.preg, b.dataset.fecha);
+});
+$('#preg-cancel').addEventListener('click', cancelarPreguntas);
+$('#preg-bg').addEventListener('click', cancelarPreguntas);
+
 // Registro de cada toque en un botón (para entender cómo se usa la app)
 document.addEventListener('click', e => {
   const el = e.target.closest('button');
@@ -3146,6 +3556,10 @@ $('#board').addEventListener('click', e => {
   }
   const mas = e.target.closest('[data-mas]');
   if (mas) { openLater(mas.dataset.mas); return; }
+  const agregar = e.target.closest('[data-agregar]');
+  if (agregar) { abrirNueva(agregar.dataset.agregar); return; }
+  const editar = e.target.closest('[data-editar]');
+  if (editar) { abrirEditar(editar.dataset.editar); return; }
   const act = e.target.closest('[data-act]');
   if (act) {
     const t = tasks.find(x => x.id === act.dataset.act);
@@ -3294,9 +3708,10 @@ $('#push-copy').addEventListener('click', () => copiarTexto(aj.push.topic, 'Cana
 
 $('#picker-ok').addEventListener('click', () => {
   if (!pickerTarget) return;
-  draft.franjas[pickerTarget.k][pickerTarget.prop] = pickerVal.h * 60 + pickerVal.m;
+  const elegir = pickerTarget.alElegir;
+  const v = pickerVal.h * 60 + pickerVal.m;
   closePicker();
-  renderConfig();
+  elegir(v);
 });
 $('#picker-cancel').addEventListener('click', closePicker);
 $('#picker-bg').addEventListener('click', closePicker);
@@ -3408,7 +3823,8 @@ if (location.hostname.endsWith('.test')) {
     get tasks() { return tasks; }, get aj() { return aj; }, get modo() { return modo; },
     get consentimiento() { return consentimiento; }, get cola() { return cola; }, get registro() { return registro; },
     get appAbierta() { return appAbierta; },
-    parseInput, syncPush, tick, render, enviarEventos, rollover
+    get diaVista() { return vistaKey(); },
+    parseInput, syncPush, tick, render, enviarEventos, rollover, verDia
   };
 }
 
