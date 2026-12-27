@@ -1,7 +1,7 @@
 /* Zeroo Stress · service worker
    Guarda la app para que abra sin señal. Las tareas no pasan por acá:
    de eso se encarga la caché de Firestore (o el teléfono, sin cuenta). */
-const CACHE = 'zs-v1';
+const CACHE = 'zs-v2';
 const BASICO = ['./', './index.html', './manifest.webmanifest', './icono.svg', './icono-192.png', './icono-512.png', './icono-maskable.png'];
 
 self.addEventListener('install', e => {

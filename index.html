@@ -14,11 +14,15 @@ addEventListener('unhandledrejection', function (e) {
 addEventListener('error', function (e) {
   window.__zsErr.push({ tipo: 'error', msg: String(e.message || ''), donde: String(e.filename || '') + ':' + e.lineno });
 });
+/* Movimientos: si la persona los apagó, ni el logo se mueve al abrir. Y se
+   anota cuándo terminó el logo, para no cortarlo a la mitad. */
+try { if (localStorage.getItem('zs_mov') === '0') document.documentElement.classList.add('quieto'); } catch (e) {}
+document.addEventListener('animationend', function (e) { if (e.animationName === 'ojo') window.__zsOjoFin = true; }, true);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zeroo Stress</title>
 <meta name="description" content="Dictá o escribí tu día sin orden: Zeroo Stress lo acomoda en mañana, tarde y noche, y te avisa sin agobiarte.">
-<meta name="theme-color" content="#F7F4EA">
+<meta name="theme-color" content="#F6F4FB">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icono-192.png">
@@ -33,17 +37,18 @@ addEventListener('error', function (e) {
    Propios, sin Tailwind: así la app abre igual sin señal y no depende
    de nada de afuera para verse bien. */
 :root {
-  --sand: #F7F4EA;
-  --hemp: #E2EAE3;
-  --sage: #C8D6AF;
-  --warm: #EFE6D5;
-  --peach: #F5C2A0;
-  --ink: #4A4339;
-  --muted: #8C8273;
-  --line: #E6DFCD;
-  --frame: #E9E2D0;
-  --soft-err: #F6E1D3;
-  --shadow: 0 8px 22px -12px rgba(74, 67, 57, .28), 0 1px 2px rgba(74, 67, 57, .06);
+  /* Marca C · Ojos en calma (detalle en MARCA.md). Todo texto pasa 4,5:1. */
+  --bg: #F6F4FB;        /* Nube: fondo */
+  --ink: #2A2547;       /* Tinta: texto */
+  --muted: #5F5A7C;     /* texto secundario: 4,8:1 o más sobre fondo y tarjetas */
+  --marca: #5E57C9;     /* Lavanda: logo, tilde, avisos flotantes */
+  --accion: #FFD884;    /* Manteca: botones */
+  --line: #E2DEF2;
+  --frame: #E6E2F3;
+  --suave: #FFF0CC;
+  --soft-err: #FBE3DC;
+  --brillo: rgba(94, 87, 201, .28);
+  --shadow: 0 8px 22px -12px rgba(42, 37, 71, .26), 0 1px 2px rgba(42, 37, 71, .06);
   --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, .25);
   --serif: 'Fraunces', Georgia, serif;
   --sans: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -53,7 +58,7 @@ addEventListener('error', function (e) {
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
-  background: var(--sand);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -78,7 +83,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   transition: transform .15s ease;
 }
 .btn:active, .roundbtn:active, .iconbtn:active, .act:active, .later-btn:active, .chip:active, .opt:active { transform: scale(.96); }
-.btn.peach { background: var(--peach); font-weight: 700; }
+.btn.accion { background: var(--accion); font-weight: 700; }
 .btn.line { border: 1px solid var(--line); background: rgba(255, 255, 255, .6); }
 .btn.ghost { color: var(--muted); }
 .btn.block { display: flex; width: 100%; }
@@ -90,15 +95,15 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 /* ---------- arranque ---------- */
 .boot { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; }
-.boot-logo { width: 64px; height: 64px; }
-.boot-wm { margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: .35em; color: var(--muted); }
+.boot-logo { width: 76px; height: 76px; }
+.boot-wm { margin-top: 4px; font-family: var(--serif); font-size: 26px; line-height: 1.1; font-weight: 600; }
 .boot-txt { font-size: 14px; color: var(--muted); }
 .boot-btns { margin-top: 12px; display: flex; gap: 8px; }
 
 /* ---------- ingreso ---------- */
 .auth { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
 .auth-box { width: 100%; max-width: 24rem; }
-.auth-logo { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; letter-spacing: .3em; color: var(--muted); }
+.auth-logo { display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-size: 22px; line-height: 1.1; font-weight: 600; }
 .auth-logo svg { width: 44px; height: 44px; }
 .auth-sub { margin-top: 16px; font-family: var(--serif); font-size: 32px; line-height: 1.1; font-weight: 600; }
 #authBody { margin-top: 22px; }
@@ -109,7 +114,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   padding: 12px 14px; font-size: 16px; outline: 0;
 }
 .inp:focus { border-color: var(--muted); }
-.big { margin-top: 18px; width: 100%; border-radius: 999px; background: var(--peach); padding: 14px; font-size: 15px; font-weight: 700; }
+.big { margin-top: 18px; width: 100%; border-radius: 999px; background: var(--accion); padding: 14px; font-size: 15px; font-weight: 700; }
 .big:disabled { opacity: .6; }
 .gbtn {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -126,7 +131,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ---------- app ---------- */
 .app {
   position: relative; margin: 0 auto; width: 100%; max-width: 28rem;
-  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--sand);
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg);
 }
 @media (min-width: 640px) {
   .app {
@@ -134,13 +139,14 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     border: 10px solid var(--frame); border-radius: 2.5rem; overflow: clip; box-shadow: var(--shadow-lg);
   }
 }
-.offline { background: var(--warm); color: var(--ink); font-size: 12px; text-align: center; padding: 8px 16px; }
+.offline { background: var(--suave); color: var(--ink); font-size: 12px; text-align: center; padding: 8px 16px; }
 
 .head { padding: max(2rem, env(safe-area-inset-top)) 24px 12px; }
 .head-top { display: flex; align-items: center; justify-content: space-between; }
-.wm { font-size: 11px; font-weight: 800; letter-spacing: .35em; color: var(--muted); }
+.wm { font-family: var(--serif); font-size: 19px; line-height: 1.1; font-weight: 600; }
+.oo { color: var(--marca); }
 .iconbtn {
-  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 999px;
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px;
   border: 1px solid var(--line); background: rgba(255, 255, 255, .6); transition: transform .15s ease;
 }
 .iconbtn svg { width: 20px; height: 20px; }
@@ -160,7 +166,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .card-sub { margin: 2px 0 12px; font-size: 12px; color: var(--muted); }
 .badge { border-radius: 999px; background: rgba(255, 255, 255, .7); padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: .03em; }
 .tasks { display: flex; flex-direction: column; gap: 12px; }
-.empty { padding: 8px 0; font-size: 14px; font-style: italic; color: rgba(140, 130, 115, .85); }
+.empty { padding: 8px 0; font-size: 14px; font-style: italic; color: var(--muted); }
 .extras { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 .chip {
   border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .6);
@@ -170,29 +176,37 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 /* ---------- tarea ---------- */
 .task { overflow: hidden; border-radius: 1rem; background: rgba(255, 255, 255, .5); padding: 14px; }
-.task.done { opacity: .55; }
+.task.done { background: rgba(255, 255, 255, .28); }
 .task-row { display: flex; align-items: flex-start; gap: 12px; }
+.task-row .star { margin-right: 4px; }
 .check {
   position: relative; margin-top: 2px; width: 24px; height: 24px; flex: none; display: grid; place-items: center;
-  border-radius: 999px; border: 2px solid rgba(74, 67, 57, .3); transition: background .2s, border-color .2s;
+  border-radius: 999px; border: 2px solid rgba(42, 37, 71, .3); transition: background .2s, border-color .2s;
 }
-.task.done .check { background: rgba(74, 67, 57, .7); border-color: rgba(74, 67, 57, .7); }
-.chk { width: 14px; height: 14px; color: var(--sand); opacity: 0; }
+/* El círculo se ve de 24 px pero se toca en 44 x 44 */
+.check::after { content: ''; position: absolute; inset: -12px; }
+.task.done .check { background: var(--marca); border-color: var(--marca); }
+.chk { width: 14px; height: 14px; color: #fff; opacity: 0; }
 .task.done .chk { opacity: 1; }
 .chk path { stroke-dasharray: 16; stroke-dashoffset: 0; }
 .task-text { flex: 1; font-size: 15px; line-height: 1.375; overflow-wrap: anywhere; }
-.task.done .task-text { text-decoration: line-through; }
+/* El tachado es una línea dibujada (así puede animarse de izquierda a derecha) */
+.txt { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 62%; background-size: 0 1.5px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.task.done .txt { color: var(--muted); background-size: 100% 1.5px; }
 .task-hora { color: var(--muted); }
-.iconx { padding: 0 4px; font-size: 18px; line-height: 1; color: rgba(140, 130, 115, .7); }
+.iconx { position: relative; padding: 0 4px; font-size: 18px; line-height: 1; color: var(--muted); }
+.task-row .iconx::after { content: ''; position: absolute; inset: -13px -6px; }
 .iconx.big-x { width: 36px; height: 36px; font-size: 22px; }
-.star { color: rgba(140, 130, 115, .5); }
+.star { color: rgba(95, 90, 124, .7); }
 .star.on { color: var(--ink); }
 .task-acts { margin-top: 12px; padding-left: 36px; display: flex; flex-wrap: wrap; gap: 8px; }
 .act {
-  border-radius: 999px; background: var(--peach); padding: 8px 14px; font-size: 13px; font-weight: 700;
+  position: relative; border-radius: 999px; background: var(--accion); padding: 8px 14px; font-size: 13px; font-weight: 700;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .05); transition: transform .15s ease;
 }
-.later-btn { border-radius: 999px; border: 1px solid var(--line); padding: 8px 12px; font-size: 13px; color: var(--muted); transition: transform .15s ease; }
+.later-btn { position: relative; border-radius: 999px; border: 1px solid var(--line); padding: 8px 12px; font-size: 13px; color: var(--muted); transition: transform .15s ease; }
+.later-btn::after, .act::after { content: ''; position: absolute; inset: -5px 0; }
 
 /* ---------- próximamente y pendientes de ayer ---------- */
 .prox { border-radius: 1.25rem; background: rgba(255, 255, 255, .6); padding: 12px 16px; box-shadow: var(--shadow); }
@@ -215,7 +229,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ---------- barra para escribir ---------- */
 .composer {
   position: sticky; bottom: 0; z-index: 20; padding: 12px 16px max(20px, env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--sand) 65%, rgba(247, 244, 234, 0));
+  background: linear-gradient(to top, var(--bg) 65%, rgba(246, 244, 251, 0));
 }
 .composer-form {
   display: flex; align-items: center; gap: 8px; border-radius: 999px; border: 1px solid var(--line);
@@ -223,22 +237,22 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
 .composer-form input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; }
-.composer-form input::placeholder { color: rgba(140, 130, 115, .85); }
-.roundbtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 999px; background: var(--peach); transition: transform .15s ease; }
+.composer-form input::placeholder { color: var(--muted); }
+.roundbtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 999px; background: var(--accion); transition: transform .15s ease; }
 .roundbtn svg { width: 20px; height: 20px; }
 
 /* ---------- hojas y ventanitas ---------- */
 .sheet { position: fixed; inset: 0; z-index: 40; }
 .sheet.top { z-index: 50; }
-.sheet-bg { position: absolute; inset: 0; background: rgba(74, 67, 57, .35); }
-.sheet.top .sheet-bg { background: rgba(74, 67, 57, .4); }
+.sheet-bg { position: absolute; inset: 0; background: rgba(42, 37, 71, .35); }
+.sheet.top .sheet-bg { background: rgba(42, 37, 71, .4); }
 .sheet-panel {
   position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 28rem; max-height: 92vh; overflow-y: auto;
-  border-radius: 2rem 2rem 0 0; background: var(--sand); padding: 20px 20px max(28px, env(safe-area-inset-bottom)); box-shadow: var(--shadow-lg);
+  border-radius: 2rem 2rem 0 0; background: var(--bg); padding: 20px 20px max(28px, env(safe-area-inset-bottom)); box-shadow: var(--shadow-lg);
 }
 .sheet-float {
   position: absolute; left: 16px; right: 16px; bottom: 24px; margin: 0 auto; max-width: 28rem; max-height: 86vh; overflow-y: auto;
-  border-radius: 2rem; background: var(--sand); padding: 20px; box-shadow: var(--shadow-lg);
+  border-radius: 2rem; background: var(--bg); padding: 20px; box-shadow: var(--shadow-lg);
 }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; }
 .sheet-title { font-family: var(--serif); font-size: 24px; }
@@ -282,24 +296,48 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ---------- aviso flotante ---------- */
 .toast {
   position: fixed; left: 50%; top: 24px; z-index: 60; transform: translateX(-50%); max-width: 90%;
-  border-radius: 999px; background: rgba(74, 67, 57, .92); color: var(--sand);
+  border-radius: 999px; background: rgba(94, 87, 201, .97); color: #fff;
   padding: 10px 20px; text-align: center; font-size: 13px; box-shadow: var(--shadow);
 }
 .toast-enter { animation: toastIn .35s ease both; }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-/* ---------- animaciones de las acciones ---------- */
-.listening { animation: breathe 1.3s ease-in-out infinite; }
-@keyframes breathe {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 194, 160, .75); }
-  50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(245, 194, 160, 0); }
+/* ===================== movimientos =====================
+   Reglas: nada se mueve solo mientras leés (solo al abrir o cuando tocás algo),
+   todo dura medio segundo o menos (el logo, apenas más de uno) y nada se repite.
+   Se apagan con "reducir movimiento" del teléfono o desde Ajustes (clase quieto). */
+
+/* Logo: las dos o se cierran como ojos tranquilos */
+.ojo { stroke-dasharray: 50 50; stroke-dashoffset: -25; }
+@keyframes ojo { 0%, 30% { stroke-dasharray: 100 0; stroke-dashoffset: 0; } 100% { stroke-dasharray: 50 50; stroke-dashoffset: -25; } }
+.boot .ojo { animation: ojo 1s cubic-bezier(.5, 0, .2, 1) both; }
+
+/* Al abrir, las franjas entran una tras otra */
+.entra { animation: entra .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes entra { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* Lo que dictás cae en su franja y la franja se ilumina un instante */
+.aterriza { animation: aterriza .42s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes aterriza { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+.brilla { animation: brilla 1s ease-out; }
+@keyframes brilla {
+  0% { box-shadow: var(--shadow), 0 0 0 0 var(--brillo); }
+  35% { box-shadow: var(--shadow), 0 0 0 6px var(--brillo); }
+  100% { box-shadow: var(--shadow), 0 0 0 14px rgba(94, 87, 201, 0); }
 }
-.anim-check { animation: settle .35s ease backwards; }
+
+/* Tilde: el círculo rebota, se dibuja la tilde y se tacha de izquierda a derecha */
+.chk path { stroke-dasharray: 16; stroke-dashoffset: 0; }
+.anim-check .check { animation: pop .4s cubic-bezier(.2, .8, .2, 1.2); }
 .anim-check .chk path { animation: draw .3s ease .1s backwards; }
-@keyframes settle { from { transform: scale(.985); } to { transform: none; } }
+.anim-check .txt { animation: tacha .35s ease .12s backwards; }
+@keyframes pop { 0% { transform: scale(.7); } 55% { transform: scale(1.14); } 100% { transform: none; } }
 @keyframes draw { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
-.anim-out-down { animation: outDown .4s cubic-bezier(.4, 0, .2, 1) forwards; }
-@keyframes outDown { to { transform: translateY(28px); opacity: 0; } }
+@keyframes tacha { from { background-size: 0 1.5px; } to { background-size: 100% 1.5px; } }
+
+/* Salidas: Más tarde baja, descartar se achica */
+.anim-out-down { animation: outDown .38s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes outDown { to { transform: translateY(26px); opacity: 0; } }
 .anim-out-shrink { animation: shrink .35s ease forwards; }
 @keyframes shrink {
   from { max-height: 480px; }
@@ -307,20 +345,31 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 }
 .anim-pulse { animation: pulse .35s ease; }
 @keyframes pulse { 50% { transform: scale(1.25); } }
-.anim-rise { animation: rise .35s ease backwards; }
-.anim-in { animation: rise .4s ease backwards; }
-@keyframes rise { from { transform: translateY(10px); opacity: .5; } to { transform: none; opacity: 1; } }
-.anim-glow { animation: glow .6s ease; }
-@keyframes glow {
-  0% { outline: 2px solid transparent; outline-offset: 3px; }
-  40% { outline: 2px solid rgba(74, 67, 57, .28); outline-offset: 3px; }
-  100% { outline: 2px solid transparent; outline-offset: 3px; }
+.anim-rise, .anim-in { animation: aterriza .42s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* Menú, ventanitas y aviso */
+.sheet-bg { animation: fondo .22s ease; }
+.sheet-panel { animation: sube .32s cubic-bezier(.2, .8, .2, 1); }
+.sheet-float { animation: flota .26s cubic-bezier(.2, .8, .2, 1); }
+#aviso { animation: avisoIn .4s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fondo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sube { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes flota { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes avisoIn { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+
+/* Micrófono y enviar se cambian con un giro corto; al escuchar, respira */
+.cambia { animation: cambia .22s ease-out; }
+@keyframes cambia { from { opacity: 0; transform: scale(.6) rotate(-25deg); } to { opacity: 1; transform: none; } }
+.listening { animation: breathe 1.3s ease-in-out infinite; }
+@keyframes breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(94, 87, 201, .35); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(94, 87, 201, 0); }
 }
 
+/* Apagados: desde Ajustes o con "reducir movimiento" */
+.quieto *, .quieto *::before, .quieto *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .anim-out-down, .anim-out-shrink { animation: fadeOut .2s ease forwards; }
-  .anim-check, .anim-check .chk path, .anim-pulse, .anim-rise, .anim-in, .anim-glow, .listening, .toast-enter { animation: none; }
-  @keyframes fadeOut { to { opacity: 0; } }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 </style>
@@ -328,8 +377,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 <body>
 <!-- ===== arranque ===== -->
 <div id="boot" class="boot">
-  <svg class="boot-logo" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#4A4339"/><rect x="26" y="31" width="76" height="17" rx="8.5" fill="#E2EAE3"/><rect x="26" y="55.5" width="76" height="17" rx="8.5" fill="#C8D6AF"/><rect x="26" y="80" width="46" height="17" rx="8.5" fill="#F5C2A0"/></svg>
-  <p class="boot-wm">ZEROO STRESS</p>
+  <svg class="boot-logo" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#5E57C9"/><circle class="ojo" cx="41" cy="58" r="12" pathLength="100" transform="rotate(-90 41 58)" fill="none" stroke="#FFF8EC" stroke-width="9.5" stroke-linecap="round"/><circle class="ojo" cx="87" cy="58" r="12" pathLength="100" transform="rotate(-90 87 58)" fill="none" stroke="#FFF8EC" stroke-width="9.5" stroke-linecap="round"/></svg>
+  <p class="boot-wm">Zer<span class="oo">oo</span> Stress</p>
   <p class="boot-txt" id="bootTxt">Abriendo…</p>
 </div>
 
@@ -337,10 +386,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 <div id="auth" class="auth hide">
   <div class="auth-box">
     <div class="auth-logo">
-      <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#4A4339"/><rect x="26" y="31" width="76" height="17" rx="8.5" fill="#E2EAE3"/><rect x="26" y="55.5" width="76" height="17" rx="8.5" fill="#C8D6AF"/><rect x="26" y="80" width="46" height="17" rx="8.5" fill="#F5C2A0"/></svg>
-      <span>ZEROO STRESS</span>
+      <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#5E57C9"/><circle class="ojo" cx="41" cy="58" r="12" pathLength="100" transform="rotate(-90 41 58)" fill="none" stroke="#FFF8EC" stroke-width="9.5" stroke-linecap="round"/><circle class="ojo" cx="87" cy="58" r="12" pathLength="100" transform="rotate(-90 87 58)" fill="none" stroke="#FFF8EC" stroke-width="9.5" stroke-linecap="round"/></svg>
+      <span>Zer<span class="oo">oo</span> Stress</span>
     </div>
-    <p class="auth-sub">Tu día, sin caos.</p>
+    <p class="auth-sub">Respirá. Ya está anotado.</p>
     <div id="authBody"></div>
     <p class="auth-err hide" id="authErr" role="alert"></p>
     <p class="auth-foot">Tus teléfonos de contacto nunca salen de tu celular.</p>
@@ -353,7 +402,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
   <header class="head">
     <div class="head-top">
-      <p class="wm">ZEROO STRESS</p>
+      <p class="wm">Zer<span class="oo">oo</span> Stress</p>
       <button id="open-config" class="iconbtn" type="button" aria-label="Abrir menú">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
       </button>
@@ -367,7 +416,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     <div id="aviso" class="panel hide">
       <p id="aviso-txt" class="aviso-txt"></p>
       <div class="row2">
-        <button id="aviso-ok" type="button" class="btn peach">Listo, ya lo hago</button>
+        <button id="aviso-ok" type="button" class="btn accion">Listo, ya lo hago</button>
         <button id="aviso-later" type="button" class="btn line">En un rato</button>
       </div>
     </div>
@@ -416,7 +465,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
         <button id="push-copy" type="button" class="btn line">Copiar</button>
       </div>
       <p id="push-estado" class="note mt8"></p>
-      <button id="push-toggle" type="button" class="btn peach block mt12"></button>
+      <button id="push-toggle" type="button" class="btn accion block mt12"></button>
       <div class="grid2 mt8">
         <button id="push-test" type="button" class="btn line">Probar ahora</button>
         <button id="push-test-1m" type="button" class="btn line">Probar en 1 minuto</button>
@@ -443,9 +492,16 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
       <button id="toggle-sonido" type="button" class="btn line mt12"></button>
     </div>
 
+    <p class="sec">MOVIMIENTOS</p>
+    <div class="box">
+      <p>Animaciones cortas al abrir, al anotar y al terminar algo, y una vibración corta al tildar. Si te distraen, apagalas.</p>
+      <button id="toggle-mov" type="button" class="btn line mt12"></button>
+      <p class="note mt8">Si tu teléfono tiene activado “reducir movimiento”, se apagan solas.</p>
+    </div>
+
     <div class="row2 mt24">
       <button id="config-reset" type="button" class="btn line lg">Restablecer horarios</button>
-      <button id="config-save" type="button" class="btn peach lg">Guardar</button>
+      <button id="config-save" type="button" class="btn accion lg">Guardar</button>
     </div>
 
     <p class="sec">MIS DATOS</p>
@@ -474,7 +530,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     <div class="mt12"><div id="wheel-wrap" class="wheel-wrap"><div class="wheel-hl"></div></div></div>
     <div class="row2 mt16">
       <button id="picker-cancel" type="button" class="btn line lg">Cancelar</button>
-      <button id="picker-ok" type="button" class="btn peach lg">Listo</button>
+      <button id="picker-ok" type="button" class="btn accion lg">Listo</button>
     </div>
   </div>
 </div>
@@ -488,7 +544,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     <input id="dlg-input" class="inp mt12 hide" type="text">
     <div class="row2 mt16">
       <button id="dlg-cancel" type="button" class="btn line lg"></button>
-      <button id="dlg-ok" type="button" class="btn peach lg"></button>
+      <button id="dlg-ok" type="button" class="btn accion lg"></button>
     </div>
   </div>
 </div>
@@ -499,7 +555,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ===================== Zeroo Stress · núcleo =====================
    La app vive en src/. build.py junta los archivos en public/index.html,
    que es lo que se publica. Ese archivo no se edita a mano. */
-const APP_V = '1.0.0-prueba';
+const APP_V = '1.1.0-prueba';
 
 /* ---------- Firebase ----------
    Se copia de Firebase → ⚙ Configuración del proyecto → Tus apps → app web.
@@ -539,7 +595,9 @@ if (FB_ON) {
 const ORDER = ['madrugada', 'manana', 'mediodia', 'tarde', 'noche'];
 const DIA_ORDER = ['manana', 'mediodia', 'tarde', 'noche'];
 const OPEN = ['pendiente', 'pospuesta'];
-const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+// "Reducir movimiento" del teléfono: se lee en el momento, por si lo cambian con la app abierta.
+const mqQuieto = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+const quietoTel = () => !!(mqQuieto && mqQuieto.matches);
 const NTFY = 'https://ntfy.sh';
 const PUSH_MAX_SEG = 70 * 3600;   // ntfy acepta hasta 3 días: dejamos margen
 const PROX_DIAS = 14;
@@ -548,14 +606,15 @@ const WHEEL_ITEM_H = 44;
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
 
-const ANIM_MS = { 'anim-check': 300, 'anim-out-down': 400, 'anim-out-shrink': 350, 'anim-pulse': 350 };
+const ANIM_MS = { 'anim-check': 300, 'anim-out-down': 380, 'anim-out-shrink': 350, 'anim-pulse': 350 };
 
 const META = {
-  madrugada: { title: 'MADRUGADA', nombre: 'Madrugada', luego: 'De madrugada', color: '#D9D6CC' },
-  manana:    { title: 'MAÑANA',    nombre: 'Mañana',    luego: 'Esta mañana',  color: '#E2EAE3' },
-  mediodia:  { title: 'MEDIODÍA',  nombre: 'Mediodía',  luego: 'Al mediodía',  color: '#F3ECDD' },
-  tarde:     { title: 'TARDE',     nombre: 'Tarde',     luego: 'Esta tarde',   color: '#C8D6AF' },
-  noche:     { title: 'NOCHE',     nombre: 'Noche',     luego: 'Esta noche',   color: '#EFE6D5' }
+  // Colores del día: amanecer manteca, mediodía durazno, tarde y noche lavanda (marca C)
+  madrugada: { title: 'MADRUGADA', nombre: 'Madrugada', luego: 'De madrugada', color: '#E7E6EE' },
+  manana:    { title: 'MAÑANA',    nombre: 'Mañana',    luego: 'Esta mañana',  color: '#FFF0CC' },
+  mediodia:  { title: 'MEDIODÍA',  nombre: 'Mediodía',  luego: 'Al mediodía',  color: '#FCE5D6' },
+  tarde:     { title: 'TARDE',     nombre: 'Tarde',     luego: 'Esta tarde',   color: '#ECE8FA' },
+  noche:     { title: 'NOCHE',     nombre: 'Noche',     luego: 'Esta noche',   color: '#DFDCF3' }
 };
 
 // Minutos desde medianoche
@@ -569,7 +628,8 @@ const DEFAULT_AJUSTES = {
   },
   avisos: { hora_fija_min: 15, sin_hora_min: 90, sonido: true },
   planificacion: { noche_a_manana: true },
-  push: { activo: false, topic: '' }
+  push: { activo: false, topic: '' },
+  movimientos: true
 };
 
 const DEMO_PHRASES = [
@@ -624,7 +684,7 @@ let listening = false, busy = false, demoIndex = 0, draft = null;
 let pickerTarget = null, pickerVal = { h: 0, m: 0 };
 let avisoActivo = null, lastPeriod = null, proxOpen = false, laterId = null;
 let pushBusy = false, pushAgain = false, syncTimer = 0, pushEstado = '';
-let pendingFx = null, glowKey = null, animLock = false;
+let pendingFx = [], brillar = new Set(), animLock = false, entradaDesde = null;
 let appAbierta = false, hashPendiente = '';
 
 /* ---------- guardado en el teléfono ----------
@@ -649,6 +709,7 @@ function mergeAjustes(s) {
   if (s.avisos) Object.assign(a.avisos, s.avisos);
   if (s.planificacion && typeof s.planificacion.noche_a_manana === 'boolean') a.planificacion.noche_a_manana = s.planificacion.noche_a_manana;
   if (s.push) Object.assign(a.push, s.push);
+  if (typeof s.movimientos === 'boolean') a.movimientos = s.movimientos;
   return a;
 }
 
@@ -678,7 +739,25 @@ function logEvent(tipo, data = {}) {
   if (modo === 'nube' && consentimiento === true) encolarEvento(ev);
 }
 
-function setPending(id, cls) { pendingFx = { id, cls }; }
+function setPending(id, cls) { pendingFx.push({ id, cls }); }
+
+/* ---------- movimientos ----------
+   Se mueven solo si el teléfono no pide reducir movimiento y la persona no
+   los apagó en Ajustes. La elección queda también en el teléfono (zs_mov)
+   para respetarla desde el primer instante, antes de cargar la cuenta. */
+const anima = () => !quietoTel() && aj.movimientos !== false && !document.documentElement.classList.contains('quieto');
+function aplicarMovimiento() {
+  const quieto = aj.movimientos === false;
+  document.documentElement.classList.toggle('quieto', quieto);
+  if (aplicarMovimiento.ult !== quieto) {
+    aplicarMovimiento.ult = quieto;
+    try { localStorage.setItem('zs_mov', quieto ? '0' : '1'); } catch (e) { /* nada */ }
+  }
+}
+function vibrar() {
+  if (aj.movimientos === false || !navigator.vibrate) return;
+  try { navigator.vibrate(12); } catch (e) { /* el teléfono no deja: nada */ }
+}
 
 /* ===================== franjas del día =====================
    Mañana, Mediodía, Tarde y Noche se encadenan: el fin de una es el
@@ -1169,7 +1248,7 @@ async function runAccion(a) {
 function animThen(sel, cls, fn) {
   if (animLock) return;
   const el = sel ? document.querySelector(sel) : null;
-  const ms = REDUCE ? 0 : (ANIM_MS[cls] || 0);
+  const ms = anima() ? (ANIM_MS[cls] || 0) : 0;
   if (!el || !ms) { fn(); return; }
   animLock = true;
   el.classList.add(cls);
@@ -1248,6 +1327,14 @@ function posponerA(t, opt) {
   logEvent('accion_tarea', { accion: 'posponer_elegido', de: antes, a: opt, con_hora: false });
   guardarTarea(t);
   return msg;
+}
+
+// Después de posponer: si sigue siendo de hoy, cae en su franja nueva y la
+// franja se ilumina; si pasó a otro día, se va a Próximamente sin más.
+function caeEnSuFranja(t) {
+  if (t.fecha !== todayKey()) return;
+  setPending(t.id, 'aterriza');
+  brillar.add(resolveKey(t.franja, calc()));
 }
 
 function posponerOpciones(t) {
@@ -1591,8 +1678,28 @@ let authVista = 'login', authBusy = false;
 
 const GICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.7-.4-4H24v7.3h12c-.2 2-1.5 5-4.4 7l6.7 5.2c4-3.7 6.7-9.2 6.7-15.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.2-7.6 2.2-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.5 28.4c-.5-1.4-.8-2.9-.8-4.4s.3-3 .7-4.4l-7.1-5.5C2.9 17 2 20.4 2 24s.9 7 2.3 9.9l7.2-5.5z"/><path fill="#EA4335" d="M24 10.3c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4.1 29.9 2 24 2 15.4 2 8 6.9 4.3 14.1l7.1 5.5c1.9-5.3 6.8-9.3 12.6-9.3z"/></svg>';
 
+// Al abrir, el logo cierra los ojos (un segundo) antes de dar paso a la app.
+// Se espera el fin real de la animación; si el navegador no avisa, 1,6 s como mucho.
 function mostrar(p) {
+  clearTimeout(mostrar._t);
+  mostrar._p = p;
+  if (p !== 'boot' && !$('#boot').classList.contains('hide') && anima() && !window.__zsOjoFin) {
+    mostrar._t = setTimeout(() => { window.__zsOjoFin = true; mostrar(mostrar._p); }, 1600);
+    if (!mostrar._oye) {
+      mostrar._oye = true;
+      document.addEventListener('animationend', e => {
+        if (e.animationName !== 'ojo' || !mostrar._p) return;
+        window.__zsOjoFin = true;
+        clearTimeout(mostrar._t);
+        mostrar(mostrar._p);
+      }, true);
+    }
+    return;
+  }
+  mostrar._p = null;
   ['boot', 'auth', 'app'].forEach(k => $('#' + k).classList.toggle('hide', k !== p));
+  // Recién cuando se ve la app entran las tarjetas (si no, se moverían escondidas)
+  if (p === 'app' && appAbierta) { entradaDesde = performance.now(); render(); }
 }
 
 function authErr(t) {
@@ -2096,7 +2203,7 @@ function taskHTML(t) {
     <div class="task${done ? ' done' : ''}" data-tid="${t.id}">
       <div class="task-row">
         <button type="button" class="check" data-hecha="${t.id}" aria-label="${done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${CHK_SVG}</button>
-        <p class="task-text">${hora}${esc(t.texto)}</p>
+        <p class="task-text">${hora}<span class="txt">${esc(t.texto)}</span></p>
         <button type="button" class="iconx star${t.prioritaria ? ' on' : ''}" data-prio="${t.id}" aria-label="Prioritaria" aria-pressed="${t.prioritaria ? 'true' : 'false'}">★</button>
         <button type="button" class="iconx" data-del="${t.id}" aria-label="Descartar">×</button>
       </div>
@@ -2104,11 +2211,14 @@ function taskHTML(t) {
     </div>`;
 }
 
-function cardHTML(k, items, f, diaTxt, actual) {
+function cardHTML(k, items, f, diaTxt, actual, demora) {
   const m = META[k];
+  // demora: si la tarjeta está entrando, cuánto le falta (negativo = ya empezó)
+  const entra = demora !== null && demora !== undefined;
+  const estilo = `background:${m.color}` + (entra ? `;animation-delay:${Math.round(demora)}ms` : '');
   const body = items.length ? items.map(taskHTML).join('') : '<p class="empty">Nada por ahora. Respirá.</p>';
   return `
-    <section class="card" data-card="${k}" style="background:${m.color}">
+    <section class="card${entra ? ' entra' : ''}" data-card="${k}" style="${estilo}">
       <div class="card-head">
         <h2 class="card-title">${m.title}</h2>
         ${actual === k ? '<span class="badge">ahora</span>' : ''}
@@ -2132,11 +2242,19 @@ function render() {
     return true;
   });
 
-  const cards = keys.map(k => {
+  // Al abrir, las tarjetas entran una tras otra. Si algo redibuja el tablero
+  // mientras tanto, cada una sigue desde donde iba (demora negativa).
+  let pasado = null;
+  if (entradaDesde !== null) {
+    pasado = performance.now() - entradaDesde;
+    if (pasado > 1000 || !anima()) { entradaDesde = null; pasado = null; }
+  }
+
+  const cards = keys.map((k, i) => {
     const items = list
       .filter(t => resolveKey(t.franja, f) === k)
       .sort((a, b) => ((b.prioritaria ? 1 : 0) - (a.prioritaria ? 1 : 0)) || ((a.hora_fija ?? 9999) - (b.hora_fija ?? 9999)) || String(a.creada_en || '').localeCompare(String(b.creada_en || '')));
-    return cardHTML(k, items, f, diaTxt, actual);
+    return cardHTML(k, items, f, diaTxt, actual, pasado === null ? null : i * 80 - pasado);
   }).join('');
 
   let extras = '';
@@ -2150,16 +2268,36 @@ function render() {
   board.innerHTML = cards + (extras ? `<div class="extras">${extras}</div>` : '') + vacio;
   renderProx();
 
-  if (pendingFx) {
-    const el = board.querySelector(`[data-tid="${pendingFx.id}"]`);
-    if (el) el.classList.add(pendingFx.cls);
-    pendingFx = null;
+  aplicarMovimiento();
+  const caidas = [];
+  for (const fx of pendingFx) {
+    const el = board.querySelector(`[data-tid="${fx.id}"]`);
+    if (!el) continue;
+    el.classList.add(fx.cls);
+    if (fx.cls === 'aterriza') caidas.push(el);
   }
-  if (glowKey) {
-    const sec = board.querySelector(`[data-card="${glowKey}"]`);
-    if (sec) sec.classList.add('anim-glow');
-    glowKey = null;
-  }
+  pendingFx = [];
+  const brillan = [];
+  brillar.forEach(k => {
+    const sec = board.querySelector(`[data-card="${k}"]`);
+    if (sec) { sec.classList.add('brilla'); brillan.push(sec); }
+  });
+  brillar.clear();
+  if (caidas.length) revelar(caidas[0], caidas.slice(1).concat(brillan));
+}
+
+// Si lo que acaba de caer quedó fuera de la vista, la pantalla baja (o sube)
+// hasta ahí, y recién entonces cae: así se ve dónde quedó.
+function revelar(el, otros) {
+  const r = el.getBoundingClientRect();
+  const abajo = innerHeight - ($('.composer') ? $('.composer').offsetHeight : 0) - 12;
+  let dy = 0;
+  if (r.bottom > abajo) dy = r.bottom - abajo;
+  if (r.top - dy < 12) dy = r.top - 12;
+  if (Math.abs(dy) < 4) return;
+  const suave = anima();
+  if (suave) [el].concat(otros).forEach(x => { x.style.animationDelay = '360ms'; });
+  window.scrollBy({ top: dy, behavior: suave ? 'smooth' : 'auto' });
 }
 
 /* ---------- próximamente: tareas de otros días ---------- */
@@ -2223,7 +2361,7 @@ function renderPend() {
         ${list.map(t => `
           <div class="pend-item" data-tid="${t.id}">
             <span>${esc(t.texto)}</span>
-            <button type="button" class="btn peach small" data-pend-ok="${t.id}">Hecha</button>
+            <button type="button" class="btn accion small" data-pend-ok="${t.id}">Hecha</button>
             <button type="button" class="btn line small" data-pend-no="${t.id}">Descartar</button>
           </div>`).join('')}
       </div>
@@ -2267,8 +2405,18 @@ function toast(msg) {
 
 function updateButtons() {
   const hasText = $('#input').value.trim().length > 0;
-  $('#send').classList.toggle('hide', !hasText);
-  $('#mic').classList.toggle('hide', hasText);
+  const send = $('#send'), mic = $('#mic');
+  const antes = !send.classList.contains('hide');
+  send.classList.toggle('hide', !hasText);
+  mic.classList.toggle('hide', hasText);
+  // El micrófono se convierte en flecha (y vuelve) con un giro corto
+  if (antes !== hasText && anima()) {
+    const el = hasText ? send : mic;
+    el.classList.remove('cambia');
+    void el.offsetWidth;
+    el.classList.add('cambia');
+    el.addEventListener('animationend', () => el.classList.remove('cambia'), { once: true });
+  }
 }
 
 function setBusy(state) {
@@ -2332,7 +2480,7 @@ function renderInstalar() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   $('#instalar-box').innerHTML = pedidoInstalar
     ? `<p>Instalala y queda con su ícono, como cualquier app: abre más rápido y sin la barra del navegador.</p>
-       <button type="button" class="btn peach block mt12" id="bInstalar">Instalar Zeroo Stress</button>`
+       <button type="button" class="btn accion block mt12" id="bInstalar">Instalar Zeroo Stress</button>`
     : `<p>Para tenerla con su ícono, como cualquier app:</p>
        <p class="note mt8">${ios
          ? 'En Safari: botón Compartir → <b>Agregar a inicio</b>.'
@@ -2350,7 +2498,7 @@ function renderCuenta() {
     b.innerHTML = `
       <p>Estás usando la app sin cuenta: todo queda guardado solo en este teléfono.</p>
       ${FB_ON
-        ? '<button type="button" class="btn peach block mt12" data-cuenta="entrar">Crear cuenta o entrar</button><p class="note mt8">Con cuenta, tus tareas aparecen en todos tus teléfonos y no se pierden si cambiás de celular.</p>'
+        ? '<button type="button" class="btn accion block mt12" data-cuenta="entrar">Crear cuenta o entrar</button><p class="note mt8">Con cuenta, tus tareas aparecen en todos tus teléfonos y no se pierden si cambiás de celular.</p>'
         : '<p class="note mt8">Las cuentas todavía no están activadas en esta versión.</p>'}`;
   }
 }
@@ -2421,6 +2569,9 @@ function renderConfig() {
   errEl.classList.toggle('hide', !err);
   $('#toggle-sonido').textContent = draft.avisos.sonido ? 'Sonido: activado' : 'Sonido: silencio';
   $('#toggle-planif').textContent = draft.planificacion.noche_a_manana ? 'Activado' : 'Desactivado';
+  const mov = draft.movimientos !== false;
+  $('#toggle-mov').textContent = mov ? 'Movimientos: activados' : 'Movimientos: apagados';
+  $('#toggle-mov').setAttribute('aria-pressed', mov ? 'true' : 'false');
 }
 
 async function copiarTexto(txt, okMsg) {
@@ -2609,10 +2760,12 @@ async function submitText(raw) {
   if (!created.length) { toast('No encontré nada que hacer. Probá de nuevo cuando quieras.'); return; }
 
   agregarTareas(created);
+  const hoy = todayKey();
+  const fx = calc();
+  created.filter(t => t.fecha === hoy).forEach(t => { setPending(t.id, 'aterriza'); brillar.add(resolveKey(t.franja, fx)); });
   render();
   queueSync();
 
-  const hoy = todayKey();
   const hoyList = created.filter(t => t.fecha === hoy);
   const otras = created.filter(t => t.fecha !== hoy);
   if (!hoyList.length) {
@@ -2683,7 +2836,7 @@ function tick() {
     const pendientes = tasks.some(t => t.fecha === hoy && OPEN.includes(t.estado) && t.hora_fija === null && resolveKey(t.franja, f) === lastPeriod);
     if (pendientes && aj.avisos.sonido) beep();
     logEvent('cambio_franja', { de: lastPeriod, a: actual, con_pendientes: pendientes });
-    glowKey = actual;
+    brillar.add(actual);
     needRender = true;
   }
   if (actual) lastPeriod = actual;
@@ -2699,7 +2852,6 @@ function abrirApp() {
   updateClock();
   rollover();
   lastPeriod = franjaOfTime(nowMin());
-  glowKey = lastPeriod;
   advanceStale();
   render();
   renderPend();
@@ -2746,7 +2898,7 @@ $('#board').addEventListener('click', e => {
     const t = tasks.find(x => x.id === hecha.dataset.hecha);
     if (!t) return;
     marcarHecha(t);
-    if (t.estado === 'hecha') setPending(t.id, 'anim-check');
+    if (t.estado === 'hecha') { setPending(t.id, 'anim-check'); vibrar(); }
     render();
     queueSync();
     return;
@@ -2808,7 +2960,7 @@ $('#later-opts').addEventListener('click', e => {
     const t = tasks.find(x => x.id === id);
     if (!t) return;
     const msg = posponerA(t, opt);
-    setPending(id, 'anim-in');
+    caeEnSuFranja(t);
     render();
     queueSync();
     toast(msg);
@@ -2853,6 +3005,7 @@ $('#aviso-ok').addEventListener('click', () => {
     if (t) { t.estado = 'hecha'; logEvent('accion_tarea', { accion: 'hecha_desde_aviso' }); guardarTarea(t); }
     cerrarAviso();
     setPending(id, 'anim-check');
+    vibrar();
     render();
     queueSync();
   });
@@ -2864,7 +3017,7 @@ $('#aviso-later').addEventListener('click', () => {
   animThen(`[data-tid="${id}"]`, 'anim-out-down', () => {
     const t = tasks.find(x => x.id === id);
     let msg = '';
-    if (t) { msg = posponerAuto(t); setPending(id, 'anim-in'); }
+    if (t) { msg = posponerAuto(t); caeEnSuFranja(t); }
     cerrarAviso();
     render();
     queueSync();
@@ -2885,6 +3038,11 @@ $('#config-body').addEventListener('click', e => {
 });
 
 $('#toggle-sonido').addEventListener('click', () => { draft.avisos.sonido = !draft.avisos.sonido; renderConfig(); });
+$('#toggle-mov').addEventListener('click', () => {
+  draft.movimientos = draft.movimientos === false;
+  logEvent('ajuste_movimientos', { valor: draft.movimientos });
+  renderConfig();
+});
 $('#toggle-planif').addEventListener('click', () => {
   draft.planificacion.noche_a_manana = !draft.planificacion.noche_a_manana;
   logEvent('ajuste_planificacion', { valor: draft.planificacion.noche_a_manana });
@@ -2892,9 +3050,10 @@ $('#toggle-planif').addEventListener('click', () => {
 });
 
 $('#config-reset').addEventListener('click', () => {
-  const push = aj.push;
+  const push = aj.push, mov = draft.movimientos;
   draft = clone(DEFAULT_AJUSTES);
   draft.push = push;
+  draft.movimientos = mov;
   renderConfig();
 });
 
@@ -2904,7 +3063,7 @@ $('#config-save').addEventListener('click', () => {
   aj = clone(draft);
   aj.push = push;
   guardarAjustes();
-  logEvent('ajustes_guardados', { franjas: aj.franjas, avisos: aj.avisos, planificacion: aj.planificacion });
+  logEvent('ajustes_guardados', { franjas: aj.franjas, avisos: aj.avisos, planificacion: aj.planificacion, movimientos: aj.movimientos });
   closeConfig();
   render();
   updateClock();
