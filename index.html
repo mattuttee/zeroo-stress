@@ -143,6 +143,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 .head { padding: max(2rem, env(safe-area-inset-top)) 24px 12px; }
 .head-top { display: flex; align-items: center; justify-content: space-between; }
+.head-izq { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .wm { font-family: var(--serif); font-size: 19px; line-height: 1.1; font-weight: 600; }
 .oo { color: var(--marca); }
 .iconbtn {
@@ -162,6 +163,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .board { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px; }
 .card { border-radius: 1.75rem; padding: 20px; box-shadow: var(--shadow); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-der { display: flex; align-items: center; gap: 8px; }
 .card-title { font-family: var(--serif); font-size: 20px; letter-spacing: .025em; font-weight: 600; }
 .card-sub { margin: 2px 0 12px; font-size: 12px; color: var(--muted); }
 .badge { border-radius: 999px; background: rgba(255, 255, 255, .7); padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: .03em; }
@@ -366,6 +368,57 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(94, 87, 201, 0); }
 }
 
+/* ===================== personaje y dibujos ===================== */
+.personaje { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 14px; }
+.personaje svg { width: 40px; height: 40px; overflow: visible; }
+.personaje:active { transform: scale(.94); }
+.dibujo { width: 44px; height: 44px; flex: none; margin: -8px -6px -8px 0; }
+.dibujo svg { display: block; width: 44px; height: 44px; overflow: visible; }
+.fiesta { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 1rem; background: rgba(255, 255, 255, .65); }
+.fiesta-cara { position: relative; width: 52px; height: 52px; flex: none; }
+.fiesta-cara svg { width: 52px; height: 52px; overflow: visible; }
+.fiesta-txt { font-family: var(--serif); font-size: 20px; font-weight: 600; }
+.confeti i { position: absolute; left: 22px; top: 22px; width: 8px; height: 8px; border-radius: 50%; opacity: 0; }
+
+/* El personaje: abre los ojos, mira, salta, se duerme; el halo respira solo mientras escucha */
+.anima .ojo { animation: ojo .9s cubic-bezier(.5, 0, .2, 1) both; }
+.personaje.anima .cara-escucha .ojos, .personaje.anima .cara-ordenando .ojos { transform-box: fill-box; transform-origin: center; animation: abre .22s ease-out both; }
+.personaje.oye .halo { transform-box: fill-box; transform-origin: center; animation: halo 1.3s ease-in-out infinite; }
+.personaje.anima .cara-ordenando .pupila { animation: mira .3s ease-out .15s both; }
+.personaje.anima .punto { animation: punto .5s ease-out both; }
+.personaje.anima .p1 { animation-delay: .12s; } .personaje.anima .p2 { animation-delay: .24s; }
+.anima .cara-contento .cuerpo { transform-box: fill-box; transform-origin: center bottom; animation: salta .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+.anima .chispa path { transform-box: fill-box; transform-origin: center; animation: chispa .5s cubic-bezier(.2, .8, .2, 1.3) .2s both; }
+.anima .c2 path { animation-delay: .3s; } .anima .c3 path { animation-delay: .4s; }
+.personaje.anima .z { animation: zeta 1.2s ease-out .2s both; }
+@keyframes abre { from { transform: scaleY(.1); } to { transform: none; } }
+@keyframes halo { 0%, 100% { opacity: .12; transform: scale(1); } 50% { opacity: .45; transform: scale(1.05); } }
+@keyframes mira { from { transform: translate(-3px, 3px); } to { transform: none; } }
+@keyframes punto { 0% { opacity: .2; } 60% { opacity: 1; } 100% { opacity: .6; } }
+@keyframes salta { 0% { transform: none; } 35% { transform: translateY(-12px); } 65% { transform: translateY(0) scaleY(.95); } 100% { transform: none; } }
+@keyframes chispa { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes zeta { from { transform: translate(-8px, 10px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Los dibujos de las franjas se mueven una vez: al entrar la tarjeta o al empezar su franja */
+.entra .sol-sube, .brilla .sol-sube { animation: solSube .9s cubic-bezier(.2, .8, .2, 1) both; }
+.entra .sol-gira, .brilla .sol-gira { transform-box: fill-box; transform-origin: center; animation: solGira .9s cubic-bezier(.2, .8, .2, 1) both; }
+.entra .sol-baja, .brilla .sol-baja { animation: solBaja .9s cubic-bezier(.2, .8, .2, 1) both; }
+.entra .titila path, .brilla .titila path { transform-box: fill-box; transform-origin: center; animation: titila .7s ease-out both; }
+.entra .titila g:nth-child(2) path, .brilla .titila g:nth-child(2) path { animation-delay: .15s; }
+.entra .titila g:nth-child(3) path, .brilla .titila g:nth-child(3) path { animation-delay: .3s; }
+.entra .luna, .brilla .luna { animation: lunaIn .8s ease-out both; }
+@keyframes solSube { from { transform: translateY(9px); } to { transform: none; } }
+@keyframes solGira { from { transform: rotate(-30deg) scale(.85); } to { transform: none; } }
+@keyframes solBaja { from { transform: translate(-3px, -6px); } to { transform: none; } }
+@keyframes titila { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes lunaIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+/* Festejo: el bloque aparece, el personaje salta y sale el confeti (una vez) */
+.fiesta.anima { animation: fiestaIn .35s ease-out both; }
+.fiesta.anima .confeti i { animation: vuela .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fiestaIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes vuela { from { transform: translate(0, 0) scale(.5); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; } }
+
 /* Apagados: desde Ajustes o con "reducir movimiento" */
 .quieto *, .quieto *::before, .quieto *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
@@ -402,7 +455,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
   <header class="head">
     <div class="head-top">
-      <p class="wm">Zer<span class="oo">oo</span> Stress</p>
+      <div class="head-izq">
+        <button id="personaje" class="personaje" type="button" aria-label="Personaje de Zeroo Stress"></button>
+        <p class="wm">Zer<span class="oo">oo</span> Stress</p>
+      </div>
       <button id="open-config" class="iconbtn" type="button" aria-label="Abrir menú">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
       </button>
@@ -494,7 +550,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     <p class="sec">MOVIMIENTOS</p>
     <div class="box">
-      <p>Animaciones cortas al abrir, al anotar y al terminar algo, y una vibración corta al tildar. Si te distraen, apagalas.</p>
+      <p>Animaciones cortas del personaje y los dibujos al abrir, al anotar y al terminar algo, y una vibración corta al tildar. Si te distraen, apagalas.</p>
       <button id="toggle-mov" type="button" class="btn line mt12"></button>
       <p class="note mt8">Si tu teléfono tiene activado “reducir movimiento”, se apagan solas.</p>
     </div>
@@ -555,7 +611,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ===================== Zeroo Stress · núcleo =====================
    La app vive en src/. build.py junta los archivos en public/index.html,
    que es lo que se publica. Ese archivo no se edita a mano. */
-const APP_V = '1.1.0-prueba';
+const APP_V = '1.2.0-prueba';
 
 /* ---------- Firebase ----------
    Se copia de Firebase → ⚙ Configuración del proyecto → Tus apps → app web.
@@ -2215,16 +2271,19 @@ function cardHTML(k, items, f, diaTxt, actual, demora) {
   const m = META[k];
   // demora: si la tarjeta está entrando, cuánto le falta (negativo = ya empezó)
   const entra = demora !== null && demora !== undefined;
-  const estilo = `background:${m.color}` + (entra ? `;animation-delay:${Math.round(demora)}ms` : '');
+  const estilo = `background:${m.color};--franja-fondo:${m.color}` + (entra ? `;animation-delay:${Math.round(demora)}ms` : '');
   const body = items.length ? items.map(taskHTML).join('') : '<p class="empty">Nada por ahora. Respirá.</p>';
   return `
     <section class="card${entra ? ' entra' : ''}" data-card="${k}" style="${estilo}">
       <div class="card-head">
         <h2 class="card-title">${m.title}</h2>
-        ${actual === k ? '<span class="badge">ahora</span>' : ''}
+        <div class="card-der">
+          ${actual === k ? '<span class="badge">ahora</span>' : ''}
+          <span class="dibujo" aria-hidden="true">${DIBUJO[k]}</span>
+        </div>
       </div>
       <p class="card-sub">${esc(diaTxt)} · ${fmt(franjaStart(k, f))} a ${fmt(franjaEnd(k, f))}</p>
-      <div class="tasks">${body}</div>
+      <div class="tasks">${festejoHTML(k)}${body}</div>
     </section>`;
 }
 
@@ -2409,6 +2468,11 @@ function updateButtons() {
   const antes = !send.classList.contains('hide');
   send.classList.toggle('hide', !hasText);
   mic.classList.toggle('hide', hasText);
+  // Mientras escribís, el personaje te mira
+  if (!listening && !busy) {
+    if (hasText && caraActual !== 'escucha') ponerCara('escucha');
+    else if (!hasText && caraActual === 'escucha') caraReposo();
+  }
   // El micrófono se convierte en flecha (y vuelve) con un giro corto
   if (antes !== hasText && anima()) {
     const el = hasText ? send : mic;
@@ -2421,6 +2485,7 @@ function updateButtons() {
 
 function setBusy(state) {
   busy = state;
+  if (state) ponerCara('ordenando');
   const input = $('#input');
   input.disabled = state;
   input.placeholder = state ? 'Ordenando tu día…' : 'Dicta o escribe tu día sin orden...';
@@ -2736,6 +2801,148 @@ function abrirDialogo({ titulo, texto = '', campo = '', valor = '', ok = 'Acepta
   });
 }
 
+/* ===================== personaje y dibujos =====================
+   El personaje son los ojos del logo con vida. Cambia según lo que pasa:
+   tranquilo (siempre), te escucha (mientras dictás o escribís), ordenando
+   (el medio segundo en que acomoda), ¡bien! (cuando vaciás una franja) y a
+   dormir (cuando terminó tu día). Si lo tocás, saluda. Los dibujos de cada
+   franja se mueven una vez al entrar. Diseño en MARCA.md. */
+
+const P_LAV = '#5E57C9', P_CREMA = '#FFF8EC', P_MANTECA = '#FFD884', P_TINTA = '#2A2547', P_MEJILLA = '#F4A6B8';
+
+// Dibujo de cada franja (64 x 64, trazo lavanda). Salen del lienzo de diseño.
+const DIBUJO = {
+  madrugada: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><g class=\"luna\"><path transform=\"translate(24 30) rotate(-20)\" d=\"M5.34 -8.46 A10 10 0 1 0 5.34 8.46 A8.50 8.50 0 0 1 5.34 -8.46 Z\" fill=\"#FFF8EC\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"titila\"><g transform=\"translate(46 14) scale(0.8)\"><path d=\"M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z\" fill=\"#5E57C9\"/></g><g transform=\"translate(54 30) scale(0.55)\"><path d=\"M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z\" fill=\"#5E57C9\"/></g><g transform=\"translate(36 20) scale(0.5)\"><path d=\"M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z\" fill=\"#5E57C9\"/></g></g><path d=\"M8 48 H56\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".5\"/></svg>",
+  manana: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><g class=\"sol-sube\"><path class=\"rayo\" d=\"M18.7 35.1 L13.8 31.7\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M24.5 29.9 L21.7 24.6\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M32.0 28.0 L32.0 22.0\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M39.5 29.9 L42.3 24.6\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M45.3 35.1 L50.2 31.7\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle class=\"disco\" cx=\"32\" cy=\"44\" r=\"11\" fill=\"#FFD884\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><rect x=\"4\" y=\"44\" width=\"56\" height=\"20\" style=\"fill: var(--franja-fondo, #FFF0CC)\"/><path d=\"M8 44 H56\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  mediodia: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><g class=\"sol-gira\"><path class=\"rayo\" d=\"M47.0 32.0 L53.0 32.0\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M42.6 42.6 L46.8 46.8\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M32.0 47.0 L32.0 53.0\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M21.4 42.6 L17.2 46.8\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M17.0 32.0 L11.0 32.0\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M21.4 21.4 L17.2 17.2\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M32.0 17.0 L32.0 11.0\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M42.6 21.4 L46.8 17.2\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle class=\"disco\" cx=\"32\" cy=\"32\" r=\"10\" fill=\"#FFD884\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></svg>",
+  tarde: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><g class=\"sol-baja\"><path class=\"rayo\" d=\"M11.5 33.9 L6.7 35.2\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M11.5 26.1 L6.7 24.8\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M15.4 19.4 L11.9 15.9\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M22.1 15.5 L20.8 10.7\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M29.9 15.5 L31.2 10.7\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path class=\"rayo\" d=\"M36.6 19.4 L40.1 15.9\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle class=\"disco\" cx=\"26\" cy=\"30\" r=\"10\" fill=\"#FFD884\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path transform=\"translate(40 40) scale(1.05)\" d=\"M-14 6 H14 A7 7 0 0 0 12 -7 A9 9 0 0 0 -4 -10 A8 8 0 0 0 -14 6 Z\" fill=\"#FFFFFF\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  noche: "<svg viewBox=\"0 0 64 64\" aria-hidden=\"true\"><g class=\"luna\"><path transform=\"translate(28 30) rotate(-20)\" d=\"M6.94 -10.99 A13 13 0 1 0 6.94 10.99 A11.05 11.05 0 0 1 6.94 -10.99 Z\" fill=\"#FFF8EC\" stroke=\"#5E57C9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"titila\"><g transform=\"translate(48 14) scale(1)\"><path d=\"M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z\" fill=\"#5E57C9\"/></g><g transform=\"translate(52 38) scale(0.7)\"><path d=\"M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z\" fill=\"#5E57C9\"/></g><g transform=\"translate(12 52) scale(0.6)\"><path d=\"M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z\" fill=\"#5E57C9\"/></g></g></svg>"
+};
+
+function ojosSVG(estado, cierra) {
+  const xs = [41, 87], cy = 58, r = 12, sw = 9.5;
+  const trazo = d => `<path d="${d}" fill="none" stroke="${P_CREMA}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  if (estado === 'tranquilo' && cierra) {
+    // las dos o abiertas que se cierran: "ya está anotado"
+    return xs.map(x => `<circle class="ojo" cx="${x}" cy="${cy}" r="${r}" pathLength="100" transform="rotate(-90 ${x} ${cy})" fill="none" stroke="${P_CREMA}" stroke-width="${sw}" stroke-linecap="round"/>`).join('');
+  }
+  if (estado === 'tranquilo') return xs.map(x => trazo(`M${x - r} ${cy} A${r} ${r} 0 0 0 ${x + r} ${cy}`)).join('');
+  if (estado === 'contento') return xs.map(x => trazo(`M${x - r} ${cy + 4} A${r} ${r} 0 0 1 ${x + r} ${cy + 4}`)).join('');
+  if (estado === 'dormido') return xs.map(x => trazo(`M${x - 10} ${cy + 1} Q${x} ${cy + 8} ${x + 10} ${cy + 1}`)).join('');
+  const [dx, dy] = estado === 'ordenando' ? [3, -3] : [0, 1];
+  return xs.map(x => `<circle cx="${x}" cy="${cy}" r="${r}" fill="${P_CREMA}"/><circle class="pupila" cx="${x + dx}" cy="${cy + dy}" r="5.2" fill="${P_TINTA}"/>`).join('');
+}
+
+function personajeSVG(estado, { patas = false, extras = true, cierra = false } = {}) {
+  const pies = patas ? `<ellipse cx="40" cy="126" rx="13" ry="6" fill="${P_LAV}"/><ellipse cx="88" cy="126" rx="13" ry="6" fill="${P_LAV}"/>` : '';
+  let mej = '';
+  if (estado === 'contento' || estado === 'tranquilo' || estado === 'dormido') {
+    const a = estado === 'contento' ? '.55' : '.35';
+    mej = `<ellipse cx="26" cy="80" rx="8" ry="5" fill="${P_MEJILLA}" opacity="${a}"/><ellipse cx="102" cy="80" rx="8" ry="5" fill="${P_MEJILLA}" opacity="${a}"/>`;
+  }
+  let extra = '', puntos = '';
+  if (extras && estado === 'contento') {
+    const chispa = (x, y, s, i) => `<g class="chispa c${i}" transform="translate(${x} ${y}) scale(${s})"><path d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2 Z" fill="${P_MANTECA}" stroke="${P_LAV}" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+    extra = chispa(-8, 18, 1.1, 1) + chispa(138, 30, .8, 2) + chispa(132, -4, .6, 3);
+  }
+  if (extras && estado === 'dormido') {
+    extra = `<g class="z"><text x="116" y="2" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="600" font-size="24" fill="${P_LAV}">z</text>`
+      + `<text x="134" y="-12" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="600" font-size="18" fill="${P_LAV}">z</text></g>`;
+  }
+  if (extras && estado === 'escucha') extra = `<rect class="halo" x="-6" y="-6" width="140" height="140" rx="40" fill="none" stroke="${P_LAV}" stroke-width="3" opacity=".35"/>`;
+  if (extras && estado === 'ordenando') puntos = [0, 1, 2].map(i => `<circle class="punto p${i}" cx="${50 + i * 14}" cy="98" r="4" fill="${P_CREMA}"/>`).join('');
+  return `<svg class="cara-${estado}" viewBox="-16 -16 160 160" aria-hidden="true">${extra}<g class="cuerpo">${pies}`
+    + `<rect x="4" y="4" width="120" height="120" rx="32" fill="${P_LAV}"/>${mej}<g class="ojos">${ojosSVG(estado, cierra)}</g>${puntos}</g></svg>`;
+}
+
+// Confeti del festejo: diez puntitos que salen desde el personaje
+const CONFETI = '<span class="confeti" aria-hidden="true">' + [
+  ['34px', '-30px', P_MANTECA], ['48px', '-6px', P_LAV], ['40px', '22px', P_MEJILLA], ['16px', '34px', P_MANTECA],
+  ['-14px', '30px', P_LAV], ['-26px', '4px', P_MEJILLA], ['-18px', '-26px', P_MANTECA], ['8px', '-38px', '#8C86E0'],
+  ['58px', '-24px', '#8C86E0'], ['62px', '14px', P_MANTECA]
+].map(([dx, dy, c]) => `<i style="--dx:${dx};--dy:${dy};background:${c}"></i>`).join('') + '</span>';
+
+/* ---------- la cara del encabezado ---------- */
+let caraActual = '', caraTimer = 0, festejoActivo = null;
+
+// Sin nada especial: tranquilo de día, dormido cuando el día ya cerró
+function caraBase() {
+  const f = calc();
+  const k = franjaOfTime(nowMin(), f);
+  // Madrugada apagada cuenta como noche: el día de esa persona empieza a la Mañana
+  return !k || (k === 'madrugada' && !f.madrugada.activa) ? 'dormido' : 'tranquilo';
+}
+const caraVisible = () => ($('#personaje') && $('#personaje').dataset.cara) || '';
+
+function ponerCara(estado, { cierra = false, oye = false, por = 0, otra = false } = {}) {
+  const el = $('#personaje');
+  if (!el) return;
+  clearTimeout(caraTimer);
+  const clave = estado + (cierra ? '+cierra' : '');
+  // Cada cambio vuelve a dibujar la cara, así su movimiento corto se ve una vez
+  if (clave !== caraActual || otra) {
+    caraActual = clave;
+    el.innerHTML = personajeSVG(estado, { cierra });
+  }
+  el.classList.toggle('anima', anima());
+  el.classList.toggle('oye', oye);
+  el.dataset.cara = estado;
+  if (por) caraTimer = setTimeout(() => ponerCara(caraBase()), por);
+}
+
+// Lo que vuelve a la cara de siempre, salvo que esté escuchando u ordenando
+function caraReposo() {
+  if (listening || busy) return;
+  ponerCara(caraBase());
+}
+
+// Tocar al personaje: abre los ojos y los vuelve a cerrar (saluda)
+function saludar() {
+  if (listening || busy) return;
+  ponerCara('escucha', { otra: true });
+  caraTimer = setTimeout(() => ponerCara(caraBase() === 'dormido' ? 'dormido' : 'tranquilo', { cierra: caraBase() !== 'dormido', otra: true }), 380);
+}
+
+/* ---------- festejo ----------
+   Cuando tildás la última pendiente de una franja de hoy: la franja festeja
+   2,6 segundos y el personaje salta. Si era lo último del día, lo dice. Nunca
+   se reta por lo que quedó: eso pasa a mañana solo. */
+function revisarFestejo(t) {
+  if (!t || t.fecha !== todayKey()) return;
+  const f = calc();
+  const hoy = todayKey();
+  const k = resolveKey(t.franja, f);
+  if (t.estado !== 'hecha') {
+    // La destildó mientras festejaba: el festejo se corta sin vueltas
+    if (festejoActivo && festejoActivo.k === k) {
+      festejoActivo = null;
+      clearTimeout(revisarFestejo._t);
+      ponerCara(caraBase());
+    }
+    return;
+  }
+  const abiertas = x => x.fecha === hoy && OPEN.includes(x.estado);
+  if (tasks.some(x => abiertas(x) && resolveKey(x.franja, f) === k)) return;
+  const todoHecho = !tasks.some(abiertas);
+  festejoActivo = { k, desde: performance.now() };
+  logEvent('festejo', { franja: k, todo_el_dia: todoHecho });
+  ponerCara('contento', { por: 2600, otra: true });
+  if (todoHecho) toast('Terminaste todo lo de hoy. Respirá.');
+  clearTimeout(revisarFestejo._t);
+  revisarFestejo._t = setTimeout(() => { festejoActivo = null; render(); }, 2600);
+}
+
+// El bloque de festejo dentro de la tarjeta. Si el tablero se vuelve a dibujar
+// mientras festeja, se muestra quieto (sin repetir el confeti).
+function festejoHTML(k) {
+  if (!festejoActivo || festejoActivo.k !== k) return '';
+  const fresco = anima() && performance.now() - festejoActivo.desde < 150;
+  return `<div class="fiesta${fresco ? ' anima' : ''}" role="status">
+      <span class="fiesta-cara">${fresco ? CONFETI : ''}${personajeSVG('contento', { patas: true, extras: fresco })}</span>
+      <p class="fiesta-txt">¡${esc(META[k].nombre)} lista!</p>
+    </div>`;
+}
+
 /* ===================== flujo principal ===================== */
 
 async function submitText(raw) {
@@ -2757,7 +2964,8 @@ async function submitText(raw) {
     resultado: created.map(t => ({ texto: t.texto, fecha: t.fecha, franja: t.franja, hora: t.hora_fija !== null ? fmt(t.hora_fija) : null }))
   });
 
-  if (!created.length) { toast('No encontré nada que hacer. Probá de nuevo cuando quieras.'); return; }
+  if (!created.length) { caraReposo(); toast('No encontré nada que hacer. Probá de nuevo cuando quieras.'); return; }
+  ponerCara(caraBase() === 'dormido' ? 'dormido' : 'tranquilo', { cierra: caraBase() !== 'dormido', otra: true });
 
   agregarTareas(created);
   const hoy = todayKey();
@@ -2782,8 +2990,12 @@ async function submitText(raw) {
 /* ---------- dictado por voz ---------- */
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-function startPulse() { listening = true; $('#mic').classList.add('listening'); }
-function stopPulse() { listening = false; $('#mic').classList.remove('listening'); }
+function startPulse() { listening = true; $('#mic').classList.add('listening'); ponerCara('escucha', { oye: true }); }
+function stopPulse() {
+  listening = false;
+  $('#mic').classList.remove('listening');
+  if ($('#input').value.trim()) ponerCara('escucha'); else caraReposo();
+}
 
 function startDictation() {
   if (busy || listening) return;
@@ -2842,6 +3054,7 @@ function tick() {
   if (actual) lastPeriod = actual;
   if (advanceStale()) needRender = true;
   if (needRender) render();
+  if ((caraVisible() === 'tranquilo' || caraVisible() === 'dormido') && caraVisible() !== caraBase()) ponerCara(caraBase());
   checkAvisos();
 }
 
@@ -2855,6 +3068,7 @@ function abrirApp() {
   advanceStale();
   render();
   renderPend();
+  ponerCara(caraBase());
   updateButtons();
   procesarHash();
   checkAvisos();
@@ -2866,6 +3080,7 @@ function abrirApp() {
 $('#form').addEventListener('submit', e => { e.preventDefault(); submitText($('#input').value); });
 $('#input').addEventListener('input', updateButtons);
 $('#mic').addEventListener('click', startDictation);
+$('#personaje').addEventListener('click', saludar);
 
 // Registro de cada toque en un botón (para entender cómo se usa la app)
 document.addEventListener('click', e => {
@@ -2899,6 +3114,7 @@ $('#board').addEventListener('click', e => {
     if (!t) return;
     marcarHecha(t);
     if (t.estado === 'hecha') { setPending(t.id, 'anim-check'); vibrar(); }
+    revisarFestejo(t);
     render();
     queueSync();
     return;
@@ -2975,7 +3191,7 @@ $('#pend').addEventListener('click', e => {
     const id = ok.dataset.pendOk;
     animThen(`#pend [data-tid="${id}"]`, 'anim-out-shrink', () => {
       const t = tasks.find(x => x.id === id);
-      if (t) { t.estado = 'hecha'; logEvent('accion_tarea', { accion: 'hecha_pendiente_ayer' }); guardarTarea(t); }
+      if (t) { t.estado = 'hecha'; logEvent('accion_tarea', { accion: 'hecha_pendiente_ayer' }); guardarTarea(t); revisarFestejo(t); }
       render();
       renderPend();
       queueSync();
@@ -3002,7 +3218,7 @@ $('#aviso-ok').addEventListener('click', () => {
   const id = avisoActivo.id;
   animThen(`[data-tid="${id}"]`, 'anim-check', () => {
     const t = tasks.find(x => x.id === id);
-    if (t) { t.estado = 'hecha'; logEvent('accion_tarea', { accion: 'hecha_desde_aviso' }); guardarTarea(t); }
+    if (t) { t.estado = 'hecha'; logEvent('accion_tarea', { accion: 'hecha_desde_aviso' }); guardarTarea(t); revisarFestejo(t); }
     cerrarAviso();
     setPending(id, 'anim-check');
     vibrar();
