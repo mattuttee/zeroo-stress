@@ -8,9 +8,16 @@ PAQ=com.zeroostress.app
 adb wait-for-device
 adb install -r -g salida/zeroo-stress.apk
 adb shell am start -W -n $PAQ/.MainActivity
-sleep 35
-adb exec-out screencap -p > prueba/1-al-abrir.png
+# Esperar a que la app esté andando (si el emulador la cierra mientras termina de arrancar, se abre de nuevo)
+PID=""
+for i in $(seq 1 12); do
+  sleep 5
+  PID=$(adb shell pidof $PAQ | tr -d '\r')
+  if [ -z "$PID" ]; then echo "la app no está andando ($i): se abre de nuevo"; adb shell am start -W -n $PAQ/.MainActivity; fi
+done
+sleep 10
 PID=$(adb shell pidof $PAQ | tr -d '\r')
+adb exec-out screencap -p > prueba/1-al-abrir.png
 echo "proceso: $PID"
 adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
 curl -s http://127.0.0.1:9222/json > prueba/paginas.json
@@ -27,5 +34,6 @@ grep -iE "Capacitor|chromium|Console|LocalNotification|AndroidRuntime" prueba/lo
 echo "===== NOTIFICACIONES ====="; head -80 prueba/notificaciones.txt
 echo "===== ALARMAS ====="; head -50 prueba/alarmas.txt
 echo "===== ERRORES DE ANDROID ====="; grep -E "AndroidRuntime|FATAL" prueba/logcat-todo.txt | head -40 || true
+echo "===== LA APP EN EL REGISTRO DE ANDROID ====="; grep -iE "zeroostress|Render process|renderer process|lowmemorykiller|has died|ANR in|Capacitor" prueba/logcat-todo.txt | tail -120 || true
 python3 .github/apk/fotos.py
 echo listo
