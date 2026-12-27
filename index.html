@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ZERO STRESS</title>
-<meta name="description" content="Dictá o escribí tu día sin orden: ZERO STRESS lo acomoda en mañana, tarde y noche, y te avisa sin agobiarte.">
+<title>Zeroo Stress</title>
+<meta name="description" content="Dictá o escribí tu día sin orden: Zeroo Stress lo acomoda en mañana, tarde y noche, y te avisa sin agobiarte.">
 <meta name="theme-color" content="#F7F4EA">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icono-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Zero Stress">
+<meta name="apple-mobile-web-app-title" content="Zeroo Stress">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fraunces:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <style>
-/* ===================== ZERO STRESS · estilos =====================
+/* ===================== Zeroo Stress · estilos =====================
    Propios, sin Tailwind: así la app abre igual sin señal y no depende
    de nada de afuera para verse bien. */
 :root {
@@ -316,7 +316,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 <!-- ===== arranque ===== -->
 <div id="boot" class="boot">
   <svg class="boot-logo" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#4A4339"/><rect x="26" y="31" width="76" height="17" rx="8.5" fill="#E2EAE3"/><rect x="26" y="55.5" width="76" height="17" rx="8.5" fill="#C8D6AF"/><rect x="26" y="80" width="46" height="17" rx="8.5" fill="#F5C2A0"/></svg>
-  <p class="boot-wm">ZERO STRESS</p>
+  <p class="boot-wm">ZEROO STRESS</p>
   <p class="boot-txt" id="bootTxt">Abriendo…</p>
 </div>
 
@@ -325,7 +325,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   <div class="auth-box">
     <div class="auth-logo">
       <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#4A4339"/><rect x="26" y="31" width="76" height="17" rx="8.5" fill="#E2EAE3"/><rect x="26" y="55.5" width="76" height="17" rx="8.5" fill="#C8D6AF"/><rect x="26" y="80" width="46" height="17" rx="8.5" fill="#F5C2A0"/></svg>
-      <span>ZERO STRESS</span>
+      <span>ZEROO STRESS</span>
     </div>
     <p class="auth-sub">Tu día, sin caos.</p>
     <div id="authBody"></div>
@@ -340,7 +340,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
   <header class="head">
     <div class="head-top">
-      <p class="wm">ZERO STRESS</p>
+      <p class="wm">ZEROO STRESS</p>
       <button id="open-config" class="iconbtn" type="button" aria-label="Abrir menú">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
       </button>
@@ -396,7 +396,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
     <p class="sec">AVISOS AL CELULAR</p>
     <div class="box">
-      <p>Los avisos llegan por la app <b>ntfy</b>, aunque el teléfono esté bloqueado. Se programan hasta 3 días antes, así que abrí ZERO STRESS al menos una vez por día.</p>
+      <p>Los avisos llegan por la app <b>ntfy</b>, aunque el teléfono esté bloqueado. Se programan hasta 3 días antes, así que abrí Zeroo Stress al menos una vez por día.</p>
       <p class="note mt12">Tu canal</p>
       <div class="topic-row">
         <code id="push-topic" class="topic"></code>
@@ -483,7 +483,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 <div id="toast" class="toast hide" role="status"></div>
 
 <script type="module">
-/* ===================== ZERO STRESS · núcleo =====================
+/* ===================== Zeroo Stress · núcleo =====================
    La app vive en src/. build.py junta los archivos en public/index.html,
    que es lo que se publica. Ese archivo no se edita a mano. */
 const APP_V = '1.0.0-prueba';
@@ -493,12 +493,12 @@ const APP_V = '1.0.0-prueba';
    Mientras apiKey quede vacía, la app anda SIN cuentas: todo se guarda solo
    en el teléfono, igual que el prototipo. */
 const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: ''
+  apiKey: 'AIzaSyCmuWab8xpsPitqzPTOsCpI_ebfH9PX0GA',
+  authDomain: 'zeroo-stress.firebaseapp.com',
+  projectId: 'zeroo-stress',
+  storageBucket: 'zeroo-stress.firebasestorage.app',
+  messagingSenderId: '720442261090',
+  appId: '1:720442261090:web:3faed8e0c5541538d69b3b'
 };
 // La misma versión que usa Vike, que ya anda en sus celulares.
 const FB_V = '12.4.0';
@@ -1397,7 +1397,7 @@ async function ntfyPost(path, params, body) {
 async function ntfyPublish(id, plan) {
   const u = appUrl();
   await ntfyPost(`${aj.push.topic}/${id}`, {
-    title: 'ZERO STRESS',
+    title: 'Zeroo Stress',
     at: String(plan.at),
     click: u,
     actions: `action=view, label=Listo, url=${u}#hecha-${id}, clear=true; action=view, label=En un rato, url=${u}#luego-${id}, clear=true`
@@ -1531,10 +1531,10 @@ async function pushToggle() {
 
 async function pushTest(seg) {
   const msg = seg
-    ? 'Prueba con el teléfono bloqueado: si ves esto, los avisos de ZERO STRESS funcionan.'
-    : 'Prueba: si ves esto, ZERO STRESS ya puede avisarte.';
+    ? 'Prueba con el teléfono bloqueado: si ves esto, los avisos de Zeroo Stress funcionan.'
+    : 'Prueba: si ves esto, Zeroo Stress ya puede avisarte.';
   try {
-    await ntfyPost(aj.push.topic, { title: 'ZERO STRESS', at: seg ? String(nowSec() + seg) : '', click: appUrl() }, msg);
+    await ntfyPost(aj.push.topic, { title: 'Zeroo Stress', at: seg ? String(nowSec() + seg) : '', click: appUrl() }, msg);
     logEvent('push_prueba', { segundos: seg || 0 });
     toast(seg ? 'Listo. Bloqueá el teléfono y esperá un minuto.' : 'Enviado. Debería llegarte en unos segundos.');
   } catch (e) {
@@ -1933,7 +1933,7 @@ function enviarEventos() {
 async function pedirConsentimiento() {
   if (modo !== 'nube' || consentimiento !== null) return;
   const si = await dialogo({
-    titulo: 'Ayudanos a mejorar ZERO STRESS',
+    titulo: 'Ayudanos a mejorar Zeroo Stress',
     texto: 'Durante la prueba, ¿nos dejás guardar en tu cuenta las frases que escribís y qué botones usás? Sirve para que la app entienda mejor cómo hablamos.\n\nTus teléfonos de contacto nunca salen de tu celular. Lo podés cambiar cuando quieras desde el menú.',
     ok: 'Sí, dale',
     cancel: 'Prefiero que no'
@@ -2297,7 +2297,7 @@ function openConfig() {
   renderInstalar();
   renderDatos();
   $('#hf-min').textContent = aj.avisos.hora_fija_min;
-  $('#version').textContent = `ZERO STRESS ${APP_V} · ${modo === 'nube' ? 'con cuenta' : 'sin cuenta, en este teléfono'}`;
+  $('#version').textContent = `Zeroo Stress ${APP_V} · ${modo === 'nube' ? 'con cuenta' : 'sin cuenta, en este teléfono'}`;
   $('#config').classList.remove('hide');
 }
 
@@ -2319,7 +2319,7 @@ function renderInstalar() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   $('#instalar-box').innerHTML = pedidoInstalar
     ? `<p>Instalala y queda con su ícono, como cualquier app: abre más rápido y sin la barra del navegador.</p>
-       <button type="button" class="btn peach block mt12" id="bInstalar">Instalar ZERO STRESS</button>`
+       <button type="button" class="btn peach block mt12" id="bInstalar">Instalar Zeroo Stress</button>`
     : `<p>Para tenerla con su ícono, como cualquier app:</p>
        <p class="note mt8">${ios
          ? 'En Safari: botón Compartir → <b>Agregar a inicio</b>.'
@@ -2942,7 +2942,7 @@ window.addEventListener('appinstalled', () => {
   pedidoInstalar = null;
   logEvent('instalada', {});
   if (!$('#config').classList.contains('hide')) renderInstalar();
-  toast('Listo, ZERO STRESS quedó instalada.');
+  toast('Listo, Zeroo Stress quedó instalada.');
 });
 $('#instalar-box').addEventListener('click', async e => {
   if (!e.target.closest('#bInstalar') || !pedidoInstalar) return;
