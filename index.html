@@ -183,7 +183,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .task-row .star { margin-right: 4px; }
 .check {
   position: relative; margin-top: 2px; width: 24px; height: 24px; flex: none; display: grid; place-items: center;
-  border-radius: 999px; border: 2px solid rgba(42, 37, 71, .3); transition: background .2s, border-color .2s;
+  border-radius: 999px; border: 2px solid var(--marca); transition: background .2s, border-color .2s;
 }
 /* El círculo se ve de 24 px pero se toca en 44 x 44 */
 .check::after { content: ''; position: absolute; inset: -12px; }
@@ -314,6 +314,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .sheet.arriba .sheet-float { top: max(20px, env(safe-area-inset-top)); bottom: auto; }
 .hora-row { display: flex; align-items: center; gap: 8px; }
 .inp.falta { border-color: var(--marca); box-shadow: 0 0 0 3px var(--brillo); }
+.btn.hecha { border: 1.5px solid var(--marca); background: rgba(255, 255, 255, .7); color: var(--marca); font-weight: 700; }
+.chk-mini { width: 15px; height: 15px; flex: none; }
+.opt-hecha { margin-top: 6px; box-shadow: inset 0 0 0 1.5px var(--marca); }
+.opt-hecha b { display: inline-flex; align-items: center; gap: 6px; color: var(--marca); }
 .inp.falta::placeholder { color: var(--ink); }
 .preg-task { margin-top: 10px; text-align: center; font-size: 17px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 
@@ -621,6 +625,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
       <button id="ht-hora" type="button" class="field"><small>Hora fija (opcional)</small><b id="ht-hora-val">Sin hora</b></button>
       <button id="ht-sinhora" type="button" class="btn line small hide">Quitar hora</button>
     </div>
+    <button id="ht-hecha" type="button" class="btn hecha block mt12 hide"></button>
     <div class="row2 mt16">
       <button id="ht-cancel" type="button" class="btn line lg">Cancelar</button>
       <button id="ht-ok" type="button" class="btn accion lg"></button>
@@ -673,7 +678,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ===================== Zeroo Stress · núcleo =====================
    La app vive en src/. build.py junta los archivos en public/index.html,
    que es lo que se publica. Ese archivo no se edita a mano. */
-const APP_V = '1.3.0-prueba';
+const APP_V = '1.3.1-prueba';
 
 /* ---------- Firebase ----------
    Se copia de Firebase → ⚙ Configuración del proyecto → Tus apps → app web.
@@ -755,6 +760,7 @@ const DEMO_PHRASES = [
   'A la noche escribir a Mamá para saber cómo está'
 ];
 
+const CHK_MINI = '<svg class="chk-mini" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"></path></svg>';
 const CHK_SVG = '<svg class="chk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"></path></svg>';
 
 /* ===================== utilidades ===================== */
@@ -1367,10 +1373,32 @@ function animThen(sel, cls, fn) {
 }
 
 /* ---------- cambios de estado ---------- */
-function marcarHecha(t) {
+
+// ¿Se cumplió antes de su momento? (antes de su hora, de su franja o de su día)
+function esAnticipada(t, f = calc(), min = nowMin()) {
+  const hoy = todayKey();
+  if (t.fecha !== hoy) return t.fecha > hoy;
+  if (t.hora_fija !== null) return min < t.hora_fija;
+  return min < franjaStart(resolveKey(t.franja, f), f);
+}
+
+// desde: por dónde se marcó (círculo, editar, más tarde), para entender cómo se usa
+function marcarHecha(t, desde = 'circulo') {
   t.estado = t.estado === 'hecha' ? 'pendiente' : 'hecha';
-  logEvent('accion_tarea', { accion: t.estado === 'hecha' ? 'hecha' : 'deshecha', franja: t.franja, con_hora: t.hora_fija !== null });
+  const ev = { accion: t.estado === 'hecha' ? 'hecha' : 'deshecha', franja: t.franja, con_hora: t.hora_fija !== null, desde };
+  if (t.estado === 'hecha') ev.anticipada = esAnticipada(t);
+  logEvent('accion_tarea', ev);
   guardarTarea(t);
+}
+
+// Cumplida (o de vuelta a pendiente) desde el círculo, "Editar" o "Más tarde": rebota,
+// vibra, festeja si vació la franja y, al guardar, se cancela su aviso al celular
+function completarTarea(t, desde) {
+  marcarHecha(t, desde);
+  if (t.estado === 'hecha') { setPending(t.id, 'anim-check'); vibrar(); }
+  revisarFestejo(t);
+  render();
+  queueSync();
 }
 
 function descartar(t) {
@@ -1469,6 +1497,8 @@ function posponerOpciones(t) {
     opts.push({ id: k, label: esHoy ? META[k].luego : etiquetaFranja(t.fecha, k), sub: `${fmt(f[k].start)} a ${fmt(franjaEnd(k, f))}` });
   }
   opts.push({ id: 'manana_sig', label: esHoy ? 'Mañana' : 'Al día siguiente', sub: capital(fechaCorta(diaSiguiente(t))) });
+  // Si ya la hiciste antes de tiempo, se marca cumplida (no se descarta)
+  opts.push({ id: 'hecha', label: 'Ya la hice', sub: 'Queda cumplida', clase: 'opt-hecha' });
   return opts;
 }
 
@@ -2826,7 +2856,7 @@ function openLater(id) {
   laterId = id;
   $('#later-task').textContent = t.texto;
   $('#later-opts').innerHTML = posponerOpciones(t).map(o =>
-    `<button type="button" class="opt" data-opt="${o.id}"><b>${esc(o.label)}</b><span>${esc(o.sub || '')}</span></button>`).join('');
+    `<button type="button" class="opt${o.clase ? ' ' + o.clase : ''}" data-opt="${o.id}"><b>${o.clase === 'opt-hecha' ? CHK_MINI : ''}${esc(o.label)}</b><span>${esc(o.sub || '')}</span></button>`).join('');
   $('#later').classList.remove('hide');
 }
 
@@ -3170,6 +3200,11 @@ function horaSugerida(k, dia, f = calc()) {
 
 function abrirHojaTarea() {
   pintarHoraHoja();
+  // Al editar, "Ya la hice" la marca cumplida (si ya lo estaba, la vuelve a pendiente)
+  const t = hojaTarea.modo === 'editar' ? tasks.find(x => x.id === hojaTarea.id) : null;
+  $('#ht-hecha').classList.toggle('hide', !t);
+  if (t) $('#ht-hecha').innerHTML = t.estado === 'hecha' ? 'Marcar como pendiente' : CHK_MINI + 'Ya la hice';
+  $('#toast').classList.add('hide');   // un aviso que quedaba arriba taparía el título de la ventanita
   $('#hoja-tarea').classList.remove('hide');
 }
 
@@ -3254,14 +3289,13 @@ function crearEnFranja(texto, dia, k, hora) {
   terminarCaptura(lista);
 }
 
-function editarTarea(id, texto, hora) {
-  const t = tasks.find(x => x.id === id);
-  if (!t) return;
+// Cambia texto y hora de una tarea. Devuelve null si no cambió nada.
+function aplicarEdicion(t, texto, hora) {
   const f = calc();
   const nuevo = capital(texto);
-  const cambioTexto = nuevo !== t.texto;
+  const cambioTexto = !!nuevo && nuevo !== t.texto;
   const cambioHora = hora !== t.hora_fija;
-  if (!cambioTexto && !cambioHora) return;
+  if (!cambioTexto && !cambioHora) return null;
   const antes = resolveKey(t.franja, f);
   if (cambioTexto) { t.texto = nuevo; t.acciones = extractActions(nuevo); }
   if (cambioHora) {
@@ -3274,6 +3308,29 @@ function editarTarea(id, texto, hora) {
   const ahora = resolveKey(t.franja, f);
   logEvent('editar_tarea', { cambio_texto: cambioTexto, cambio_hora: cambioHora, con_hora: t.hora_fija !== null, cambio_franja: ahora !== antes, dias_adelante: diasDesdeHoy(t.fecha) });
   guardarTarea(t);
+  return { antes, ahora };
+}
+
+// "Ya la hice" (o "Marcar como pendiente") desde Editar: guarda también lo que hayas corregido
+function completarDesdeHoja() {
+  const h = hojaTarea;
+  if (!h || h.modo !== 'editar') return;
+  const t = tasks.find(x => x.id === h.id);
+  const texto = $('#ht-input').value.replace(/\s+/g, ' ').trim();
+  const hora = h.hora;
+  cerrarHojaTarea();
+  if (!t) return;
+  aplicarEdicion(t, texto, hora);
+  completarTarea(t, 'editar');
+  toast(t.estado === 'hecha' ? 'Listo, quedó cumplida.' : 'Listo, volvió a pendiente.');
+}
+
+function editarTarea(id, texto, hora) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  const cambio = aplicarEdicion(t, texto, hora);
+  if (!cambio) return;
+  const { antes, ahora } = cambio;
   if (t.fecha === vistaKey()) {
     setPending(t.id, 'aterriza');
     if (ahora !== antes) brillar.add(ahora);
@@ -3481,6 +3538,7 @@ $('#now-line').addEventListener('click', e => { if (e.target.closest('#volver-ho
 $('#ht-hora').addEventListener('click', elegirHoraHoja);
 $('#ht-sinhora').addEventListener('click', () => { if (hojaTarea) { hojaTarea.hora = null; pintarHoraHoja(); } });
 $('#ht-ok').addEventListener('click', guardarHojaTarea);
+$('#ht-hecha').addEventListener('click', completarDesdeHoja);
 $('#ht-cancel').addEventListener('click', cerrarHojaTarea);
 $('#hoja-tarea-bg').addEventListener('click', cerrarHojaTarea);
 $('#ht-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); guardarHojaTarea(); } });
@@ -3522,11 +3580,7 @@ $('#board').addEventListener('click', e => {
   if (hecha) {
     const t = tasks.find(x => x.id === hecha.dataset.hecha);
     if (!t) return;
-    marcarHecha(t);
-    if (t.estado === 'hecha') { setPending(t.id, 'anim-check'); vibrar(); }
-    revisarFestejo(t);
-    render();
-    queueSync();
+    completarTarea(t, 'circulo');
     return;
   }
   const prio = e.target.closest('[data-prio]');
@@ -3586,6 +3640,11 @@ $('#later-opts').addEventListener('click', e => {
   if (!b || !laterId) return;
   const id = laterId, opt = b.dataset.opt;
   closeLater();
+  if (opt === 'hecha') {
+    const t = tasks.find(x => x.id === id);
+    if (t && t.estado !== 'hecha') { completarTarea(t, 'mas_tarde'); toast('Listo, quedó cumplida.'); }
+    return;
+  }
   animThen(`[data-tid="${id}"]`, 'anim-out-down', () => {
     const t = tasks.find(x => x.id === id);
     if (!t) return;
