@@ -2,7 +2,7 @@
    Guarda la app para que abra sin señal. Las tareas no pasan por acá:
    de eso se encarga la caché de Firestore (o el teléfono, sin cuenta). */
 const CACHE = 'zs-v2';
-const BASICO = ['./', './index.html', './manifest.webmanifest', './icono.svg', './icono-192.png', './icono-512.png', './icono-maskable.png'];
+const BASICO = ['./', './index.html', './manifest.webmanifest', './icono-ojos.svg', './icono-ojos-192.png', './icono-ojos-512.png', './icono-ojos-maskable.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASICO)).then(() => self.skipWaiting()));
