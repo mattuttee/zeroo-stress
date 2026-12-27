@@ -23,4 +23,9 @@ adb shell dumpsys alarm > prueba/alarmas-todo.txt
 grep -i -B2 -A8 "$PAQ" prueba/alarmas-todo.txt > prueba/alarmas.txt || true
 adb logcat -d > prueba/logcat-todo.txt
 grep -iE "Capacitor|chromium|Console|LocalNotification|AndroidRuntime" prueba/logcat-todo.txt | tail -400 > prueba/logcat.txt || true
+# Lo importante también en el registro del trabajo (los adjuntos no siempre se pueden bajar)
+echo "===== NOTIFICACIONES ====="; head -80 prueba/notificaciones.txt
+echo "===== ALARMAS ====="; head -50 prueba/alarmas.txt
+echo "===== ERRORES DE ANDROID ====="; grep -E "AndroidRuntime|FATAL" prueba/logcat-todo.txt | head -40 || true
+python3 .github/apk/fotos.py
 echo listo
