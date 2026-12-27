@@ -2,6 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+/* Junta los errores que pasen antes de que cargue la app (y los que no se
+   atrapan en ningún lado), para poder verlos y registrarlos después. */
+window.__zsErr = [];
+addEventListener('unhandledrejection', function (e) {
+  var r = e.reason, j = '';
+  try { j = JSON.stringify(r); } catch (x) {}
+  window.__zsErr.push({ tipo: 'promesa', msg: String((r && (r.code || r.name)) || '') + ' ' + String((r && r.message) || '') + ' ' + (j || '').slice(0, 300) });
+});
+addEventListener('error', function (e) {
+  window.__zsErr.push({ tipo: 'error', msg: String(e.message || ''), donde: String(e.filename || '') + ':' + e.lineno });
+});
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zeroo Stress</title>
 <meta name="description" content="Dictá o escribí tu día sin orden: Zeroo Stress lo acomoda en mañana, tarde y noche, y te avisa sin agobiarte.">
@@ -2711,6 +2724,10 @@ document.addEventListener('click', e => {
 }, true);
 
 window.addEventListener('error', e => logEvent('error', { msg: e.message, linea: e.lineno }));
+window.addEventListener('unhandledrejection', e => {
+  const r = e.reason;
+  logEvent('error', { msg: String((r && (r.code || r.message)) || r).slice(0, 200), tipo: 'promesa' });
+});
 window.addEventListener('hashchange', leerHash);
 
 $('#prox').addEventListener('click', e => {
