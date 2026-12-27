@@ -1,281 +1,541 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#F7F4EA" />
-  <title>ZERO STRESS</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZERO STRESS</title>
+<meta name="description" content="Dictá o escribí tu día sin orden: ZERO STRESS lo acomoda en mañana, tarde y noche, y te avisa sin agobiarte.">
+<meta name="theme-color" content="#F7F4EA">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icono-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zero Stress">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fraunces:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* ===================== ZERO STRESS · estilos =====================
+   Propios, sin Tailwind: así la app abre igual sin señal y no depende
+   de nada de afuera para verse bien. */
+:root {
+  --sand: #F7F4EA;
+  --hemp: #E2EAE3;
+  --sage: #C8D6AF;
+  --warm: #EFE6D5;
+  --peach: #F5C2A0;
+  --ink: #4A4339;
+  --muted: #8C8273;
+  --line: #E6DFCD;
+  --frame: #E9E2D0;
+  --soft-err: #F6E1D3;
+  --shadow: 0 8px 22px -12px rgba(74, 67, 57, .28), 0 1px 2px rgba(74, 67, 57, .06);
+  --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, .25);
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            sand: '#F7F4EA', hemp: '#E2EAE3', sage: '#C8D6AF', warm: '#EFE6D5',
-            peach: '#F5C2A0', ink: '#4A4339', muted: '#8C8273'
-          },
-          fontFamily: {
-            body: ['Nunito', 'system-ui', 'sans-serif'],
-            serif: ['Fraunces', 'Georgia', 'serif']
-          }
-        }
-      }
-    };
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fraunces:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--sand);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body { min-height: 100vh; min-height: 100dvh; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+input { font: inherit; color: inherit; }
+p { margin: 0; }
+h2 { margin: 0; font-weight: 600; }
+a { color: inherit; text-decoration: none; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hide { display: none !important; }
 
-  <style>
-    html, body { background: #F7F4EA; color: #4A4339; -webkit-font-smoothing: antialiased; }
-    .soft-shadow { box-shadow: 0 8px 22px -12px rgba(74, 67, 57, .28), 0 1px 2px rgba(74, 67, 57, .06); }
-    .tabular { font-variant-numeric: tabular-nums; }
-    .toast-enter { animation: toastIn .35s ease both; }
-    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.mt4 { margin-top: 4px; } .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; } .mt24 { margin-top: 24px; }
 
-    .listening { animation: breathe 1.3s ease-in-out infinite; }
-    @keyframes breathe {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 194, 160, .75); }
-      50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(245, 194, 160, 0); }
-    }
+/* ---------- botones ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 999px; padding: 10px 16px; font-size: 13px; text-align: center;
+  transition: transform .15s ease;
+}
+.btn:active, .roundbtn:active, .iconbtn:active, .act:active, .later-btn:active, .chip:active, .opt:active { transform: scale(.96); }
+.btn.peach { background: var(--peach); font-weight: 700; }
+.btn.line { border: 1px solid var(--line); background: rgba(255, 255, 255, .6); }
+.btn.ghost { color: var(--muted); }
+.btn.block { display: flex; width: 100%; }
+.btn.lg { padding: 12px 16px; font-size: 14px; }
+.btn.small { padding: 6px 12px; font-size: 12px; }
+.row2 { display: flex; gap: 8px; }
+.row2 > .btn { flex: 1; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    .wheel-wrap { position: relative; display: flex; justify-content: center; gap: 12px; }
-    .wheel-hl { position: absolute; left: 12px; right: 12px; top: 88px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.7); pointer-events: none; z-index: 0; }
-    .wheel { position: relative; z-index: 1; height: 220px; width: 96px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
-    .wheel::-webkit-scrollbar { display: none; }
-    .wheel-item { height: 44px; line-height: 44px; text-align: center; scroll-snap-align: center; font-size: 22px; color: #8C8273; font-variant-numeric: tabular-nums; }
-    .wheel-item.on { color: #4A4339; font-weight: 700; }
+/* ---------- arranque ---------- */
+.boot { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; }
+.boot-logo { width: 64px; height: 64px; }
+.boot-wm { margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: .35em; color: var(--muted); }
+.boot-txt { font-size: 14px; color: var(--muted); }
+.boot-btns { margin-top: 12px; display: flex; gap: 8px; }
 
-    .task-card { overflow: hidden; }
-    .is-done { opacity: .55; }
-    .chk { opacity: 0; }
-    .is-done .chk { opacity: 1; }
-    .chk path { stroke-dasharray: 16; stroke-dashoffset: 0; }
+/* ---------- ingreso ---------- */
+.auth { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
+.auth-box { width: 100%; max-width: 24rem; }
+.auth-logo { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 800; letter-spacing: .3em; color: var(--muted); }
+.auth-logo svg { width: 44px; height: 44px; }
+.auth-sub { margin-top: 16px; font-family: var(--serif); font-size: 32px; line-height: 1.1; font-weight: 600; }
+#authBody { margin-top: 22px; }
+#authBody h2 { font-size: 18px; margin-bottom: 12px; }
+.lbl { display: block; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
+.inp {
+  width: 100%; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .75);
+  padding: 12px 14px; font-size: 16px; outline: 0;
+}
+.inp:focus { border-color: var(--muted); }
+.big { margin-top: 18px; width: 100%; border-radius: 999px; background: var(--peach); padding: 14px; font-size: 15px; font-weight: 700; }
+.big:disabled { opacity: .6; }
+.gbtn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+  border-radius: 999px; border: 1px solid var(--line); background: #fff; padding: 12px; font-size: 15px; font-weight: 700;
+}
+.gbtn svg { width: 20px; height: 20px; }
+.or { margin: 16px 0 2px; text-align: center; font-size: 12px; color: var(--muted); }
+.lnks { margin-top: 14px; display: flex; justify-content: space-between; gap: 8px; }
+.lnk { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.lnk.center { display: block; margin: 22px auto 0; }
+.auth-err { margin-top: 14px; border-radius: 14px; background: var(--soft-err); padding: 10px 14px; font-size: 13px; line-height: 1.5; }
+.auth-foot { margin-top: 18px; font-size: 12px; color: var(--muted); line-height: 1.5; }
 
-    .anim-check { animation: settle .35s ease backwards; }
-    .anim-check .chk path { animation: draw .3s ease .1s backwards; }
-    @keyframes settle { from { transform: scale(.985); } to { transform: none; } }
-    @keyframes draw { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+/* ---------- app ---------- */
+.app {
+  position: relative; margin: 0 auto; width: 100%; max-width: 28rem;
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--sand);
+}
+@media (min-width: 640px) {
+  .app {
+    margin: 24px auto; min-height: calc(100vh - 48px);
+    border: 10px solid var(--frame); border-radius: 2.5rem; overflow: clip; box-shadow: var(--shadow-lg);
+  }
+}
+.offline { background: var(--warm); color: var(--ink); font-size: 12px; text-align: center; padding: 8px 16px; }
 
-    .anim-out-down { animation: outDown .4s cubic-bezier(.4, 0, .2, 1) forwards; }
-    @keyframes outDown { to { transform: translateY(28px); opacity: 0; } }
+.head { padding: max(2rem, env(safe-area-inset-top)) 24px 12px; }
+.head-top { display: flex; align-items: center; justify-content: space-between; }
+.wm { font-size: 11px; font-weight: 800; letter-spacing: .35em; color: var(--muted); }
+.iconbtn {
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .6); transition: transform .15s ease;
+}
+.iconbtn svg { width: 20px; height: 20px; }
+.clock { margin-top: 12px; font-family: var(--serif); font-size: 48px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.date { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.nowline { margin-top: 4px; font-size: 13px; color: var(--muted); }
 
-    .anim-out-shrink { animation: shrink .35s ease forwards; }
-    @keyframes shrink {
-      from { max-height: 480px; }
-      to { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; margin-bottom: 0; }
-    }
+.top-stack { display: flex; flex-direction: column; gap: 12px; padding: 0 20px; }
+.panel { border-radius: 1.5rem; background: rgba(255, 255, 255, .7); padding: 16px; box-shadow: var(--shadow); }
+.aviso-txt { font-size: 15px; line-height: 1.375; margin-bottom: 12px; }
 
-    .anim-pulse { animation: pulse .35s ease; }
-    @keyframes pulse { 50% { transform: scale(1.25); } }
-    .anim-rise { animation: rise .35s ease backwards; }
-    .anim-in { animation: rise .4s ease backwards; }
-    @keyframes rise { from { transform: translateY(10px); opacity: .5; } to { transform: none; opacity: 1; } }
+/* ---------- tarjetas ---------- */
+.board { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px; }
+.card { border-radius: 1.75rem; padding: 20px; box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-title { font-family: var(--serif); font-size: 20px; letter-spacing: .025em; font-weight: 600; }
+.card-sub { margin: 2px 0 12px; font-size: 12px; color: var(--muted); }
+.badge { border-radius: 999px; background: rgba(255, 255, 255, .7); padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: .03em; }
+.tasks { display: flex; flex-direction: column; gap: 12px; }
+.empty { padding: 8px 0; font-size: 14px; font-style: italic; color: rgba(140, 130, 115, .85); }
+.extras { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.chip {
+  border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .6);
+  padding: 6px 14px; font-size: 12px; color: var(--muted); transition: transform .15s ease;
+}
+.chip.example { display: block; margin: 0 auto; padding: 8px 16px; font-size: 13px; }
 
-    .anim-glow { animation: glow .6s ease; }
-    @keyframes glow {
-      0% { outline: 2px solid transparent; outline-offset: 3px; }
-      40% { outline: 2px solid rgba(74, 67, 57, .28); outline-offset: 3px; }
-      100% { outline: 2px solid transparent; outline-offset: 3px; }
-    }
+/* ---------- tarea ---------- */
+.task { overflow: hidden; border-radius: 1rem; background: rgba(255, 255, 255, .5); padding: 14px; }
+.task.done { opacity: .55; }
+.task-row { display: flex; align-items: flex-start; gap: 12px; }
+.check {
+  position: relative; margin-top: 2px; width: 24px; height: 24px; flex: none; display: grid; place-items: center;
+  border-radius: 999px; border: 2px solid rgba(74, 67, 57, .3); transition: background .2s, border-color .2s;
+}
+.task.done .check { background: rgba(74, 67, 57, .7); border-color: rgba(74, 67, 57, .7); }
+.chk { width: 14px; height: 14px; color: var(--sand); opacity: 0; }
+.task.done .chk { opacity: 1; }
+.chk path { stroke-dasharray: 16; stroke-dashoffset: 0; }
+.task-text { flex: 1; font-size: 15px; line-height: 1.375; overflow-wrap: anywhere; }
+.task.done .task-text { text-decoration: line-through; }
+.task-hora { color: var(--muted); }
+.iconx { padding: 0 4px; font-size: 18px; line-height: 1; color: rgba(140, 130, 115, .7); }
+.iconx.big-x { width: 36px; height: 36px; font-size: 22px; }
+.star { color: rgba(140, 130, 115, .5); }
+.star.on { color: var(--ink); }
+.task-acts { margin-top: 12px; padding-left: 36px; display: flex; flex-wrap: wrap; gap: 8px; }
+.act {
+  border-radius: 999px; background: var(--peach); padding: 8px 14px; font-size: 13px; font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05); transition: transform .15s ease;
+}
+.later-btn { border-radius: 999px; border: 1px solid var(--line); padding: 8px 12px; font-size: 13px; color: var(--muted); transition: transform .15s ease; }
 
-    @media (prefers-reduced-motion: reduce) {
-      .anim-out-down, .anim-out-shrink { animation: fadeOut .2s ease forwards; }
-      .anim-check, .anim-check .chk path, .anim-pulse, .anim-rise, .anim-in, .anim-glow, .listening { animation: none; }
-      @keyframes fadeOut { to { opacity: 0; } }
-    }
-  </style>
+/* ---------- próximamente y pendientes de ayer ---------- */
+.prox { border-radius: 1.25rem; background: rgba(255, 255, 255, .6); padding: 12px 16px; box-shadow: var(--shadow); }
+.prox-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+.prox-title { display: block; font-size: 13px; font-weight: 700; }
+.prox-peek { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--muted); }
+.prox-ver { flex: none; font-size: 12px; color: var(--muted); }
+.prox-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.prox-list li { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.prox-list li:first-child { border-top: 0; }
+.prox-dia { width: 6.5rem; flex: none; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.prox-txt { flex: 1; font-size: 14px; line-height: 1.375; }
+.prox-label { margin-top: 12px; font-size: 11px; font-weight: 700; letter-spacing: .2em; color: var(--muted); }
+.pend-title { font-size: 15px; font-weight: 700; }
+.pend-sub { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.pend-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.pend-item { display: flex; align-items: center; gap: 8px; border-radius: 12px; background: rgba(255, 255, 255, .6); padding: 8px 12px; }
+.pend-item span { flex: 1; font-size: 14px; line-height: 1.375; }
+
+/* ---------- barra para escribir ---------- */
+.composer {
+  position: sticky; bottom: 0; z-index: 20; padding: 12px 16px max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--sand) 65%, rgba(247, 244, 234, 0));
+}
+.composer-form {
+  display: flex; align-items: center; gap: 8px; border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .75); padding: 8px 8px 8px 20px; box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.composer-form input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; }
+.composer-form input::placeholder { color: rgba(140, 130, 115, .85); }
+.roundbtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 999px; background: var(--peach); transition: transform .15s ease; }
+.roundbtn svg { width: 20px; height: 20px; }
+
+/* ---------- hojas y ventanitas ---------- */
+.sheet { position: fixed; inset: 0; z-index: 40; }
+.sheet.top { z-index: 50; }
+.sheet-bg { position: absolute; inset: 0; background: rgba(74, 67, 57, .35); }
+.sheet.top .sheet-bg { background: rgba(74, 67, 57, .4); }
+.sheet-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 28rem; max-height: 92vh; overflow-y: auto;
+  border-radius: 2rem 2rem 0 0; background: var(--sand); padding: 20px 20px max(28px, env(safe-area-inset-bottom)); box-shadow: var(--shadow-lg);
+}
+.sheet-float {
+  position: absolute; left: 16px; right: 16px; bottom: 24px; margin: 0 auto; max-width: 28rem; max-height: 86vh; overflow-y: auto;
+  border-radius: 2rem; background: var(--sand); padding: 20px; box-shadow: var(--shadow-lg);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-title { font-family: var(--serif); font-size: 24px; }
+.float-title { text-align: center; font-family: var(--serif); font-size: 20px; font-weight: 600; }
+.float-sub { margin-top: 4px; text-align: center; font-size: 13px; color: var(--muted); }
+.dlg-text { margin-top: 10px; font-size: 14px; line-height: 1.55; white-space: pre-line; }
+.opts { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.opt {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-radius: 1rem; background: rgba(255, 255, 255, .7); padding: 12px 16px; text-align: left; transition: transform .15s ease;
+}
+.opt b { font-size: 15px; font-weight: 700; }
+.opt span { font-size: 12px; color: var(--muted); }
+.sec { margin-top: 24px; font-size: 12px; font-weight: 700; letter-spacing: .2em; color: var(--muted); }
+.box { margin-top: 12px; border-radius: 1.25rem; background: rgba(255, 255, 255, .5); padding: 16px; font-size: 14px; line-height: 1.6; }
+.note { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.topic-row { margin-top: 4px; display: flex; align-items: center; gap: 8px; }
+.topic { min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-radius: 12px; background: rgba(255, 255, 255, .75); padding: 8px 12px; font-size: 13px; }
+.err-box { margin-top: 12px; border-radius: 1rem; background: rgba(255, 255, 255, .6); padding: 12px 16px; font-size: 13px; line-height: 1.6; }
+.version { margin-top: 24px; text-align: center; font-size: 11px; color: var(--muted); }
+.cfg-list { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.franja-cfg { border-radius: 1.25rem; padding: 16px; }
+.franja-cfg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.franja-cfg-head p { font-size: 15px; font-weight: 700; }
+.franja-cfg .note { margin-top: 4px; }
+.fields { margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+.fields > span { color: var(--muted); }
+.field { flex: 1; border-radius: 12px; padding: 8px 12px; text-align: left; background: rgba(255, 255, 255, .6); transition: transform .15s ease; }
+.field.off { background: rgba(255, 255, 255, .3); opacity: .7; }
+.field small { display: block; font-size: 11px; color: var(--muted); }
+.field b { display: block; font-size: 17px; font-weight: 600; }
+
+/* ---------- selector de hora tipo rueda ---------- */
+.wheel-wrap { position: relative; display: flex; justify-content: center; gap: 12px; }
+.wheel-hl { position: absolute; left: 12px; right: 12px; top: 88px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, .7); pointer-events: none; z-index: 0; }
+.wheel { position: relative; z-index: 1; height: 220px; width: 96px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
+.wheel::-webkit-scrollbar { display: none; }
+.wheel-item { height: 44px; line-height: 44px; text-align: center; scroll-snap-align: center; font-size: 22px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wheel-item.on { color: var(--ink); font-weight: 700; }
+
+/* ---------- aviso flotante ---------- */
+.toast {
+  position: fixed; left: 50%; top: 24px; z-index: 60; transform: translateX(-50%); max-width: 90%;
+  border-radius: 999px; background: rgba(74, 67, 57, .92); color: var(--sand);
+  padding: 10px 20px; text-align: center; font-size: 13px; box-shadow: var(--shadow);
+}
+.toast-enter { animation: toastIn .35s ease both; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- animaciones de las acciones ---------- */
+.listening { animation: breathe 1.3s ease-in-out infinite; }
+@keyframes breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 194, 160, .75); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(245, 194, 160, 0); }
+}
+.anim-check { animation: settle .35s ease backwards; }
+.anim-check .chk path { animation: draw .3s ease .1s backwards; }
+@keyframes settle { from { transform: scale(.985); } to { transform: none; } }
+@keyframes draw { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+.anim-out-down { animation: outDown .4s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes outDown { to { transform: translateY(28px); opacity: 0; } }
+.anim-out-shrink { animation: shrink .35s ease forwards; }
+@keyframes shrink {
+  from { max-height: 480px; }
+  to { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; margin-bottom: 0; }
+}
+.anim-pulse { animation: pulse .35s ease; }
+@keyframes pulse { 50% { transform: scale(1.25); } }
+.anim-rise { animation: rise .35s ease backwards; }
+.anim-in { animation: rise .4s ease backwards; }
+@keyframes rise { from { transform: translateY(10px); opacity: .5; } to { transform: none; opacity: 1; } }
+.anim-glow { animation: glow .6s ease; }
+@keyframes glow {
+  0% { outline: 2px solid transparent; outline-offset: 3px; }
+  40% { outline: 2px solid rgba(74, 67, 57, .28); outline-offset: 3px; }
+  100% { outline: 2px solid transparent; outline-offset: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-out-down, .anim-out-shrink { animation: fadeOut .2s ease forwards; }
+  .anim-check, .anim-check .chk path, .anim-pulse, .anim-rise, .anim-in, .anim-glow, .listening, .toast-enter { animation: none; }
+  @keyframes fadeOut { to { opacity: 0; } }
+}
+
+</style>
 </head>
+<body>
+<!-- ===== arranque ===== -->
+<div id="boot" class="boot">
+  <svg class="boot-logo" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#4A4339"/><rect x="26" y="31" width="76" height="17" rx="8.5" fill="#E2EAE3"/><rect x="26" y="55.5" width="76" height="17" rx="8.5" fill="#C8D6AF"/><rect x="26" y="80" width="46" height="17" rx="8.5" fill="#F5C2A0"/></svg>
+  <p class="boot-wm">ZERO STRESS</p>
+  <p class="boot-txt" id="bootTxt">Abriendo…</p>
+</div>
 
-<body class="font-body min-h-screen">
-
-  <div id="app"
-       class="relative mx-auto flex min-h-screen w-full max-w-md flex-col bg-sand
-              sm:my-6 sm:min-h-[calc(100vh-3rem)] sm:overflow-hidden sm:rounded-[2.5rem] sm:border-[10px] sm:border-[#E9E2D0] sm:shadow-2xl">
-
-    <header class="px-6 pt-8 pb-3" style="padding-top: max(2rem, env(safe-area-inset-top));">
-      <div class="flex items-center justify-between">
-        <p class="text-[11px] font-extrabold tracking-[0.35em] text-muted">ZERO STRESS</p>
-        <button id="open-config" aria-label="Abrir menú"
-                class="grid h-10 w-10 place-items-center rounded-full border border-[#E6DFCD] bg-white/60 text-ink transition active:scale-95">
-          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M4 7h16M4 12h16M4 17h16"></path>
-          </svg>
-        </button>
-      </div>
-      <p id="clock" class="tabular mt-3 font-serif text-5xl leading-none">--:--</p>
-      <p id="date" class="mt-2 text-sm capitalize text-muted"></p>
-      <p id="now-line" class="mt-1 text-[13px] text-muted"></p>
-    </header>
-
-    <div class="space-y-3 px-5">
-      <div id="aviso" class="hidden rounded-[1.5rem] bg-white/70 p-4 soft-shadow">
-        <p id="aviso-txt" class="text-[15px] leading-snug"></p>
-        <div class="mt-3 flex gap-2">
-          <button id="aviso-ok" class="flex-1 rounded-full py-2.5 text-[13px] font-bold text-ink transition active:scale-95" style="background:#F5C2A0">Listo, ya lo hago</button>
-          <button id="aviso-later" class="flex-1 rounded-full border border-[#E6DFCD] py-2.5 text-[13px] text-ink transition active:scale-95">En un rato</button>
-        </div>
-      </div>
-      <div id="pend" class="hidden"></div>
-      <div id="prox" class="hidden"></div>
+<!-- ===== ingreso ===== -->
+<div id="auth" class="auth hide">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#4A4339"/><rect x="26" y="31" width="76" height="17" rx="8.5" fill="#E2EAE3"/><rect x="26" y="55.5" width="76" height="17" rx="8.5" fill="#C8D6AF"/><rect x="26" y="80" width="46" height="17" rx="8.5" fill="#F5C2A0"/></svg>
+      <span>ZERO STRESS</span>
     </div>
-
-    <main id="board" class="flex-1 space-y-4 px-5 pt-4 pb-6"></main>
-
-    <footer class="sticky bottom-0 z-20 px-4 pt-3 pb-5"
-            style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
-                   background: linear-gradient(to top, #F7F4EA 65%, rgba(247,244,234,0));">
-      <form id="form" autocomplete="off"
-            class="flex items-center gap-2 rounded-full border border-[#E6DFCD] bg-white/70 py-2 pl-5 pr-2 backdrop-blur soft-shadow">
-        <input id="input" type="text" enterkeyhint="send"
-               placeholder="Dicta o escribe tu día sin orden..."
-               class="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted/80" />
-        <button type="button" id="mic" aria-label="Dictar por voz"
-                class="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
-                style="background:#F5C2A0">
-          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
-            <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"></path>
-          </svg>
-        </button>
-        <button type="submit" id="send" aria-label="Enviar"
-                class="hidden h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
-                style="background:#F5C2A0">
-          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14M13 6l6 6-6 6"></path>
-          </svg>
-        </button>
-      </form>
-    </footer>
+    <p class="auth-sub">Tu día, sin caos.</p>
+    <div id="authBody"></div>
+    <p class="auth-err hide" id="authErr" role="alert"></p>
+    <p class="auth-foot">Tus teléfonos de contacto nunca salen de tu celular.</p>
   </div>
+</div>
 
-  <!-- Menú de ajustes -->
-  <div id="config" class="fixed inset-0 z-40 hidden">
-    <div id="config-bg" class="absolute inset-0 bg-ink/35"></div>
-    <div class="absolute inset-x-0 bottom-0 mx-auto max-w-md max-h-[92vh] overflow-y-auto rounded-t-[2rem] bg-sand px-5 pt-5 pb-7 shadow-2xl"
-         style="padding-bottom: max(1.75rem, env(safe-area-inset-bottom));">
-      <div class="flex items-center justify-between">
-        <h2 class="font-serif text-2xl">Ajustes</h2>
-        <button id="config-close" aria-label="Cerrar" class="grid h-9 w-9 place-items-center rounded-full text-lg text-muted">×</button>
-      </div>
+<!-- ===== app ===== -->
+<div id="app" class="app hide">
+  <div id="offline" class="offline hide">Sin conexión. Podés seguir: se guarda y se sincroniza cuando vuelva la señal.</div>
 
-      <p class="mt-4 text-[12px] font-bold tracking-[0.2em] text-muted">AVISOS AL CELULAR</p>
-      <div class="mt-3 rounded-[1.25rem] bg-white/50 p-4 text-[14px] leading-relaxed">
-        <p>Los avisos llegan por la app <b>ntfy</b>, aunque el teléfono esté bloqueado. Se programan hasta 3 días antes, así que abrí ZERO STRESS al menos una vez por día.</p>
-        <p class="mt-3 text-[12px] text-muted">Tu canal</p>
-        <div class="mt-1 flex items-center gap-2">
-          <code id="push-topic" class="min-w-0 flex-1 truncate rounded-xl bg-white/70 px-3 py-2 text-[13px]"></code>
-          <button id="push-copy" class="rounded-full border border-[#E6DFCD] bg-white/60 px-3 py-2 text-[13px] transition active:scale-95">Copiar</button>
-        </div>
-        <p id="push-estado" class="mt-2 text-[12px] text-muted"></p>
-        <button id="push-toggle" class="mt-3 w-full rounded-full py-2.5 text-[13px] font-bold text-ink transition active:scale-95" style="background:#F5C2A0"></button>
-        <div class="mt-2 grid grid-cols-2 gap-2">
-          <button id="push-test" class="rounded-full border border-[#E6DFCD] bg-white/60 py-2.5 text-[13px] transition active:scale-95">Probar ahora</button>
-          <button id="push-test-1m" class="rounded-full border border-[#E6DFCD] bg-white/60 py-2.5 text-[13px] transition active:scale-95">Probar en 1 minuto</button>
-        </div>
-        <a id="push-ntfy" href="#" class="mt-2 block rounded-full border border-[#E6DFCD] bg-white/60 py-2.5 text-center text-[13px]">Abrir el canal en ntfy</a>
-        <p class="mt-3 text-[12px] leading-relaxed text-muted">El texto de las tareas pasa por el servidor público de ntfy. El canal funciona como una contraseña: no lo compartas.</p>
-      </div>
+  <header class="head">
+    <div class="head-top">
+      <p class="wm">ZERO STRESS</p>
+      <button id="open-config" class="iconbtn" type="button" aria-label="Abrir menú">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
+    <p id="clock" class="clock">--:--</p>
+    <p id="date" class="date"></p>
+    <p id="now-line" class="nowline"></p>
+  </header>
 
-      <p class="mt-6 text-[12px] font-bold tracking-[0.2em] text-muted">MIS HORARIOS</p>
-      <p class="mt-1 text-[13px] leading-relaxed text-muted">Las franjas se encadenan: al mover el fin de una, la siguiente empieza ahí.</p>
-      <div id="config-body" class="mt-3 space-y-3"></div>
-      <p id="config-error" class="hidden mt-3 rounded-2xl bg-white/60 px-4 py-3 text-[13px] leading-relaxed"></p>
-
-      <p class="mt-6 text-[12px] font-bold tracking-[0.2em] text-muted">PLANIFICAR</p>
-      <div class="mt-3 rounded-[1.25rem] bg-white/50 p-4">
-        <p class="text-[14px] leading-relaxed">Cuando empieza la Noche, lo que dictes sin decir el día va para mañana.</p>
-        <button id="toggle-planif" class="mt-3 rounded-full border border-[#E6DFCD] bg-white/60 px-4 py-2 text-[13px] transition active:scale-95"></button>
-      </div>
-
-      <p class="mt-6 text-[12px] font-bold tracking-[0.2em] text-muted">AVISOS DENTRO DE LA APP</p>
-      <div class="mt-3 rounded-[1.25rem] bg-white/50 p-4 text-[14px] leading-relaxed">
-        <p>Tareas con hora: aviso <span id="hf-min"></span> min antes.</p>
-        <p>Tareas sin hora: aviso 90 min antes del cierre de su franja.</p>
-        <button id="toggle-sonido" class="mt-3 rounded-full border border-[#E6DFCD] bg-white/60 px-4 py-2 text-[13px] transition active:scale-95"></button>
-      </div>
-
-      <p class="mt-6 text-[12px] font-bold tracking-[0.2em] text-muted">PRUEBA</p>
-      <div class="mt-3 rounded-[1.25rem] bg-white/50 p-4">
-        <p class="text-[13px] leading-relaxed text-muted">Lo que usás queda guardado solo en tu teléfono. Copialo para compartirlo.</p>
-        <div class="mt-3 flex gap-2">
-          <button id="log-export" class="flex-1 rounded-full py-2.5 text-[13px] font-bold text-ink" style="background:#F5C2A0">Copiar datos</button>
-          <button id="log-clear" class="flex-1 rounded-full border border-[#E6DFCD] py-2.5 text-[13px] text-ink">Borrar datos</button>
-        </div>
-        <button id="reset-tasks" class="mt-2 w-full rounded-full border border-[#E6DFCD] py-2.5 text-[13px] text-ink">Empezar de cero (borra todas las tareas)</button>
-      </div>
-
-      <div class="mt-6 flex gap-3">
-        <button id="config-reset" class="flex-1 rounded-full border border-[#E6DFCD] py-3 text-[14px] text-ink transition active:scale-95">Restablecer horarios</button>
-        <button id="config-save" class="flex-1 rounded-full py-3 text-[14px] font-bold text-ink transition active:scale-95" style="background:#F5C2A0">Guardar</button>
+  <div class="top-stack">
+    <div id="aviso" class="panel hide">
+      <p id="aviso-txt" class="aviso-txt"></p>
+      <div class="row2">
+        <button id="aviso-ok" type="button" class="btn peach">Listo, ya lo hago</button>
+        <button id="aviso-later" type="button" class="btn line">En un rato</button>
       </div>
     </div>
+    <div id="pend" class="hide"></div>
+    <div id="prox" class="hide"></div>
   </div>
 
-  <!-- ¿Para cuándo? (Más tarde) -->
-  <div id="later" class="fixed inset-0 z-50 hidden">
-    <div id="later-bg" class="absolute inset-0 bg-ink/40"></div>
-    <div class="absolute inset-x-4 bottom-6 mx-auto max-w-md rounded-[2rem] bg-sand px-5 pt-5 pb-5 shadow-2xl">
-      <p class="text-center font-serif text-xl">¿Para cuándo?</p>
-      <p id="later-task" class="mt-1 text-center text-[13px] text-muted"></p>
-      <div id="later-opts" class="mt-4 space-y-2"></div>
-      <button id="later-cancel" class="mt-3 w-full rounded-full border border-[#E6DFCD] py-3 text-[14px] text-ink transition active:scale-95">Cancelar</button>
+  <main id="board" class="board"></main>
+
+  <footer class="composer">
+    <form id="form" class="composer-form" autocomplete="off">
+      <input id="input" type="text" enterkeyhint="send" aria-label="Escribí tu día" placeholder="Dicta o escribe tu día sin orden...">
+      <button type="button" id="mic" class="roundbtn" aria-label="Dictar por voz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"></path></svg>
+      </button>
+      <button type="submit" id="send" class="roundbtn hide" aria-label="Enviar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+    </form>
+  </footer>
+</div>
+
+<!-- ===== menú de ajustes ===== -->
+<div id="config" class="sheet hide">
+  <div id="config-bg" class="sheet-bg"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Ajustes">
+    <div class="sheet-head">
+      <h2 class="sheet-title">Ajustes</h2>
+      <button id="config-close" type="button" class="iconx big-x" aria-label="Cerrar">×</button>
     </div>
-  </div>
 
-  <!-- Selector de hora -->
-  <div id="picker" class="fixed inset-0 z-50 hidden">
-    <div id="picker-bg" class="absolute inset-0 bg-ink/40"></div>
-    <div class="absolute inset-x-4 bottom-6 mx-auto max-w-md rounded-[2rem] bg-sand px-5 pt-5 pb-5 shadow-2xl">
-      <p id="picker-title" class="text-center font-serif text-xl"></p>
-      <div class="mt-3"><div id="wheel-wrap" class="wheel-wrap"><div class="wheel-hl"></div></div></div>
-      <div class="mt-4 flex gap-3">
-        <button id="picker-cancel" class="flex-1 rounded-full border border-[#E6DFCD] py-3 text-[14px] text-ink transition active:scale-95">Cancelar</button>
-        <button id="picker-ok" class="flex-1 rounded-full py-3 text-[14px] font-bold text-ink transition active:scale-95" style="background:#F5C2A0">Listo</button>
+    <p class="sec">TU CUENTA</p>
+    <div class="box" id="cuenta-box"></div>
+
+    <div id="instalar-sec" class="hide">
+      <p class="sec">INSTALAR EN ESTE TELÉFONO</p>
+      <div class="box" id="instalar-box"></div>
+    </div>
+
+    <p class="sec">AVISOS AL CELULAR</p>
+    <div class="box">
+      <p>Los avisos llegan por la app <b>ntfy</b>, aunque el teléfono esté bloqueado. Se programan hasta 3 días antes, así que abrí ZERO STRESS al menos una vez por día.</p>
+      <p class="note mt12">Tu canal</p>
+      <div class="topic-row">
+        <code id="push-topic" class="topic"></code>
+        <button id="push-copy" type="button" class="btn line">Copiar</button>
       </div>
+      <p id="push-estado" class="note mt8"></p>
+      <button id="push-toggle" type="button" class="btn peach block mt12"></button>
+      <div class="grid2 mt8">
+        <button id="push-test" type="button" class="btn line">Probar ahora</button>
+        <button id="push-test-1m" type="button" class="btn line">Probar en 1 minuto</button>
+      </div>
+      <a id="push-ntfy" href="#" class="btn line block mt8">Abrir el canal en ntfy</a>
+      <p class="note mt12">El texto de las tareas pasa por el servidor público de ntfy. El canal funciona como una contraseña: no lo compartas.</p>
+    </div>
+
+    <p class="sec">MIS HORARIOS</p>
+    <p class="note mt4">Las franjas se encadenan: al mover el fin de una, la siguiente empieza ahí.</p>
+    <div id="config-body" class="cfg-list"></div>
+    <p id="config-error" class="err-box hide"></p>
+
+    <p class="sec">PLANIFICAR</p>
+    <div class="box">
+      <p>Cuando empieza la Noche, lo que dictes sin decir el día va para mañana.</p>
+      <button id="toggle-planif" type="button" class="btn line mt12"></button>
+    </div>
+
+    <p class="sec">AVISOS DENTRO DE LA APP</p>
+    <div class="box">
+      <p>Tareas con hora: aviso <span id="hf-min"></span> min antes.</p>
+      <p>Tareas sin hora: aviso 90 min antes del cierre de su franja.</p>
+      <button id="toggle-sonido" type="button" class="btn line mt12"></button>
+    </div>
+
+    <div class="row2 mt24">
+      <button id="config-reset" type="button" class="btn line lg">Restablecer horarios</button>
+      <button id="config-save" type="button" class="btn peach lg">Guardar</button>
+    </div>
+
+    <p class="sec">MIS DATOS</p>
+    <div class="box" id="datos-box"></div>
+
+    <p class="version" id="version"></p>
+  </div>
+</div>
+
+<!-- ===== ¿para cuándo? (Más tarde) ===== -->
+<div id="later" class="sheet top hide">
+  <div id="later-bg" class="sheet-bg"></div>
+  <div class="sheet-float" role="dialog" aria-modal="true" aria-label="Para cuándo">
+    <p class="float-title">¿Para cuándo?</p>
+    <p id="later-task" class="float-sub"></p>
+    <div id="later-opts" class="opts"></div>
+    <button id="later-cancel" type="button" class="btn line lg block mt12">Cancelar</button>
+  </div>
+</div>
+
+<!-- ===== selector de hora ===== -->
+<div id="picker" class="sheet top hide">
+  <div id="picker-bg" class="sheet-bg"></div>
+  <div class="sheet-float" role="dialog" aria-modal="true" aria-label="Elegir hora">
+    <p id="picker-title" class="float-title"></p>
+    <div class="mt12"><div id="wheel-wrap" class="wheel-wrap"><div class="wheel-hl"></div></div></div>
+    <div class="row2 mt16">
+      <button id="picker-cancel" type="button" class="btn line lg">Cancelar</button>
+      <button id="picker-ok" type="button" class="btn peach lg">Listo</button>
     </div>
   </div>
+</div>
 
-  <div id="toast" class="fixed left-1/2 top-6 z-50 hidden -translate-x-1/2 rounded-full bg-ink/90 px-5 py-2.5 text-center text-[13px] text-sand soft-shadow max-w-[90%]"></div>
+<!-- ===== ventanita propia (en lugar de las del navegador, que frenan todo) ===== -->
+<div id="dlg" class="sheet top hide">
+  <div class="sheet-bg"></div>
+  <div class="sheet-float" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <p id="dlg-title" class="float-title"></p>
+    <p id="dlg-text" class="dlg-text"></p>
+    <input id="dlg-input" class="inp mt12 hide" type="text">
+    <div class="row2 mt16">
+      <button id="dlg-cancel" type="button" class="btn line lg"></button>
+      <button id="dlg-ok" type="button" class="btn peach lg"></button>
+    </div>
+  </div>
+</div>
 
-<script>
-/* ==========================================================
-   ZERO STRESS — prototipo de pruebas v3
-   Parser por frase (días, horas, franjas), posponer con elección,
-   avance automático de franja, reloj, Próximamente,
-   avisos al celular con ntfy y registro de uso local.
-   ========================================================== */
+<div id="toast" class="toast hide" role="status"></div>
 
-const KEYS = {
-  ajustes: 'zs_v2_ajustes',
-  tareas: 'zs_v2_tareas',
-  contactos: 'zs_v2_contactos',
-  avisos: 'zs_v2_avisos',
-  registro: 'zs_v2_registro',
-  log: 'zs_v2_log',
-  push: 'zs_v2_push'
+<script type="module">
+/* ===================== ZERO STRESS · núcleo =====================
+   La app vive en src/. build.py junta los archivos en public/index.html,
+   que es lo que se publica. Ese archivo no se edita a mano. */
+const APP_V = '1.0.0-prueba';
+
+/* ---------- Firebase ----------
+   Se copia de Firebase → ⚙ Configuración del proyecto → Tus apps → app web.
+   Mientras apiKey quede vacía, la app anda SIN cuentas: todo se guarda solo
+   en el teléfono, igual que el prototipo. */
+const firebaseConfig = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: ''
 };
+// La misma versión que usa Vike, que ya anda en sus celulares.
+const FB_V = '12.4.0';
+const FB_ON = !!firebaseConfig.apiKey;
+let FB = null, auth = null, db = null, fbFallo = null;
 
+if (FB_ON) {
+  try {
+    const base = 'https://www.gstatic.com/firebasejs/' + FB_V + '/';
+    const mods = await Promise.all(['app', 'auth', 'firestore'].map(m => import(base + 'firebase-' + m + '.js')));
+    FB = Object.assign({}, ...mods);
+    const fbApp = FB.initializeApp(firebaseConfig);
+    auth = FB.getAuth(fbApp);
+    // Caché local: la app sigue andando sin señal y sincroniza sola al volver.
+    db = FB.initializeFirestore(fbApp, {
+      localCache: FB.persistentLocalCache({ tabManager: FB.persistentMultipleTabManager() })
+    });
+  } catch (e) {
+    console.error('firebase', e);
+    fbFallo = e;
+  }
+}
+
+/* ===================== constantes ===================== */
 const ORDER = ['madrugada', 'manana', 'mediodia', 'tarde', 'noche'];
 const DIA_ORDER = ['manana', 'mediodia', 'tarde', 'noche'];
 const OPEN = ['pendiente', 'pospuesta'];
 const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const NTFY = 'https://ntfy.sh';
-const PUSH_MAX_SEG = 70 * 3600;   // ntfy acepta hasta 3 días; dejamos margen
+const PUSH_MAX_SEG = 70 * 3600;   // ntfy acepta hasta 3 días: dejamos margen
 const PROX_DIAS = 14;
 const MIN_MEDIODIA = 120;
 const WHEEL_ITEM_H = 44;
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
 
-const ANIM_MS = {
-  'anim-check': 300,
-  'anim-out-down': 400,
-  'anim-out-shrink': 350,
-  'anim-pulse': 350
-};
+const ANIM_MS = { 'anim-check': 300, 'anim-out-down': 400, 'anim-out-shrink': 350, 'anim-pulse': 350 };
 
 const META = {
   madrugada: { title: 'MADRUGADA', nombre: 'Madrugada', luego: 'De madrugada', color: '#D9D6CC' },
@@ -305,18 +565,20 @@ const DEMO_PHRASES = [
   'A la noche escribir a Mamá para saber cómo está'
 ];
 
-/* ---------- Utilidades ---------- */
-const $ = (sel) => document.querySelector(sel);
-const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const CHK_SVG = '<svg class="chk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"></path></svg>';
+
+/* ===================== utilidades ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
 const uid = () => 't_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36);
-const normKey = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-const pad = (n) => String(n).padStart(2, '0');
-const fmt = (min) => { const m = ((min % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
-const clone = (o) => JSON.parse(JSON.stringify(o));
+const normKey = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+const pad = n => String(n).padStart(2, '0');
+const fmt = min => { const m = ((min % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+const clone = o => JSON.parse(JSON.stringify(o));
 const dur = (a, b) => (b - a + 1440) % 1440;
-const capital = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
-const minus = (s) => s ? s.charAt(0).toLowerCase() + s.slice(1) : '';
+const capital = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const minus = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : '';
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 const nowSec = () => Math.floor(Date.now() / 1000);
 const addDays = (d, n) => { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; };
@@ -335,25 +597,48 @@ function cuando(k) {
   return 'el ' + fechaCorta(k);
 }
 
-/* ---------- Persistencia ---------- */
-function loadJSON(key, fallback) {
-  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }
+/* ===================== estado ===================== */
+let modo = 'local';          // 'local': sin cuenta, todo en el teléfono · 'nube': con cuenta
+let uidActual = null;
+let yo = { nombre: '', email: '' };
+let consentimiento = null;   // true, false o null si todavía no contestó
+let aj = clone(DEFAULT_AJUSTES);
+let tasks = [];
+let contactos = {};
+let avisosHechos = [];
+let registro = { fecha: '', pendientes_de_ayer: [], respondido: true };
+let listening = false, busy = false, demoIndex = 0, draft = null;
+let pickerTarget = null, pickerVal = { h: 0, m: 0 };
+let avisoActivo = null, lastPeriod = null, proxOpen = false, laterId = null;
+let pushBusy = false, pushAgain = false, syncTimer = 0, pushEstado = '';
+let pendingFx = null, glowKey = null, animLock = false;
+let appAbierta = false, hashPendiente = '';
+
+/* ---------- guardado en el teléfono ----------
+   Lo que es de este teléfono (contactos, avisos ya mostrados, registro del
+   día, historial de uso) se guarda aparte por cuenta, para que dos personas
+   que comparten un celular no se mezclen. Sin cuenta se usan las mismas
+   claves que el prototipo, así nadie pierde lo que ya tenía cargado. */
+const key = n => modo === 'nube' ? 'zs3_' + uidActual + '_' + n : 'zs_v2_' + n;
+
+function loadJSON(k, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; }
   catch (e) { return fallback; }
 }
-function saveJSON(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* sin storage: seguimos en memoria */ }
+function saveJSON(k, value) {
+  try { localStorage.setItem(k, JSON.stringify(value)); } catch (e) { /* sin lugar: seguimos en memoria */ }
 }
-function loadAjustes() {
+
+function mergeAjustes(s) {
   const a = clone(DEFAULT_AJUSTES);
-  const s = loadJSON(KEYS.ajustes, null);
-  if (s) {
-    if (s.franjas) for (const k of Object.keys(a.franjas)) Object.assign(a.franjas[k], s.franjas[k] || {});
-    if (s.avisos) Object.assign(a.avisos, s.avisos);
-    if (s.planificacion && typeof s.planificacion.noche_a_manana === 'boolean') a.planificacion.noche_a_manana = s.planificacion.noche_a_manana;
-    if (s.push) Object.assign(a.push, s.push);
-  }
+  if (!s) return a;
+  if (s.franjas) for (const k of Object.keys(a.franjas)) Object.assign(a.franjas[k], s.franjas[k] || {});
+  if (s.avisos) Object.assign(a.avisos, s.avisos);
+  if (s.planificacion && typeof s.planificacion.noche_a_manana === 'boolean') a.planificacion.noche_a_manana = s.planificacion.noche_a_manana;
+  if (s.push) Object.assign(a.push, s.push);
   return a;
 }
+
 function newTopic() {
   const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
   const arr = new Uint8Array(20);
@@ -362,47 +647,30 @@ function newTopic() {
   return 'zs-' + Array.from(arr, b => abc[b % abc.length]).join('');
 }
 
-let aj = loadAjustes();
-if (!aj.push.topic) { aj.push.topic = newTopic(); saveJSON(KEYS.ajustes, aj); }
-let tasks = loadJSON(KEYS.tareas, []);
-let contactos = loadJSON(KEYS.contactos, {});
-let avisosHechos = loadJSON(KEYS.avisos, []);
-let registro = loadJSON(KEYS.registro, { fecha: '', pendientes_de_ayer: [], respondido: true });
-let pushMap = loadJSON(KEYS.push, {});
-let listening = false;
-let busy = false;
-let demoIndex = 0;
-let draft = null;
-let pickerTarget = null;
-let pickerVal = { h: 0, m: 0 };
-let avisoActivo = null;
-let lastPeriod = null;
-let proxOpen = false;
-let laterId = null;
-let pushBusy = false;
-let pushAgain = false;
-let syncTimer = null;
-let pushEstado = '';
-
-let pendingFx = null;
-let glowKey = null;
-let animLock = false;
-
-function setPending(id, cls) { pendingFx = { id, cls }; }
-function persistTareas() { saveJSON(KEYS.tareas, tasks); }
-function persistAjustes() { saveJSON(KEYS.ajustes, aj); }
-
-/* ---------- Registro de uso (solo en el teléfono) ---------- */
-function logEvent(type, data = {}) {
-  const log = loadJSON(KEYS.log, []);
-  log.push({ t: new Date().toISOString(), tipo: type, ...data });
-  if (log.length > 3000) log.splice(0, log.length - 3000);
-  saveJSON(KEYS.log, log);
+function persistLocal() { if (modo === 'local') saveJSON(key('tareas'), tasks); }
+function guardarAjustes() {
+  if (modo === 'nube') escribirAjustes();
+  else saveJSON(key('ajustes'), aj);
 }
 
-/* ==========================================================
-   FRANJAS
-   ========================================================== */
+/* ---------- historial de uso ----------
+   Siempre queda en el teléfono (se copia desde el menú). Con cuenta, y solo
+   si la persona dio permiso, además viaja a su cuenta para analizar la prueba. */
+function logEvent(tipo, data = {}) {
+  const ev = Object.assign({ t: new Date().toISOString(), tipo }, data);
+  const log = loadJSON(key('log'), []);
+  log.push(ev);
+  if (log.length > 3000) log.splice(0, log.length - 3000);
+  saveJSON(key('log'), log);
+  if (modo === 'nube' && consentimiento === true) encolarEvento(ev);
+}
+
+function setPending(id, cls) { pendingFx = { id, cls }; }
+
+/* ===================== franjas del día =====================
+   Mañana, Mediodía, Tarde y Noche se encadenan: el fin de una es el
+   inicio de la siguiente. Madrugada va desde la medianoche (o desde el fin
+   de la Noche, si la Noche pasa la medianoche) hasta que empieza la Mañana. */
 
 function calc(a = aj) {
   const m = a.franjas;
@@ -437,6 +705,7 @@ function franjaForHora(min, f = calc()) {
 }
 
 function franjaEnd(k, f = calc()) { return k === 'madrugada' ? f.manana.start : f[k].end; }
+function franjaStart(k, f = calc()) { return k === 'madrugada' ? f.madrugada.start : f[k].start; }
 
 function franjaEnded(k, f = calc(), min = nowMin()) {
   if (k === 'mediodia' && !f.mediodia.usable) k = 'tarde';
@@ -467,12 +736,12 @@ function disponibles(fecha, f = calc(), min = nowMin()) {
   return DIA_ORDER.filter(k => (k !== 'mediodia' || f.mediodia.usable) && (fecha !== hoy || !franjaEnded(k, f, min)));
 }
 
-/* ==========================================================
-   PARSER basado en reglas (respaldo de la futura IA)
-   - Cada frase se analiza sola: una franja no contagia a otra
-     frase salvo que venga en la misma enumeración.
-   - Entiende hoy, mañana, pasado mañana, días de la semana,
-     fechas ("el 15 de diciembre", "15/12") y horas.
+/* ===================== interpretación del texto =====================
+   Basada en reglas: es el respaldo de la futura IA y anda sin internet.
+   - Cada frase se analiza sola: una franja no contagia a otra frase salvo
+     que venga unida con "y" ("a la tarde cortar el pasto y regar").
+   - Entiende hoy, mañana, pasado mañana, días de la semana, fechas
+     ("el 15 de diciembre", "15/12") y horas ("a las 10 y media").
    ========================================================== */
 
 const MESES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11 };
@@ -818,30 +1087,58 @@ function parseInput(raw) {
   return created;
 }
 
-/* ==========================================================
-   ACCIONES 1-CLICK
-   ========================================================== */
+/* ===================== tareas ===================== */
 
+// Cada cambio pasa por acá: sin cuenta se guarda en el teléfono, con cuenta
+// se escribe en Firestore (que también lo guarda en el teléfono si no hay señal).
+function guardarTarea(t) {
+  t.editada = new Date().toISOString();
+  if (modo === 'nube') escribirTarea(t); else persistLocal();
+}
+function guardarVarias(lista) {
+  if (!lista.length) return;
+  const ahora = new Date().toISOString();
+  lista.forEach(t => { t.editada = ahora; });
+  if (modo === 'nube') escribirVarias(lista); else persistLocal();
+}
+// Solo cambia lo programado en ntfy: con cuenta se escribe ese campo y nada
+// más, para no pisar un cambio que llegó desde otro teléfono mientras tanto.
+function guardarPush(lista) {
+  if (!lista.length) return;
+  if (modo === 'nube') escribirPush(lista); else persistLocal();
+}
+function agregarTareas(lista) {
+  tasks.push(...lista);
+  guardarVarias(lista);
+}
+
+/* ---------- acciones de un toque ---------- */
 function accionLabel(a) {
-  if (a.tipo === 'llamar') return `📞 Llamar a ${a.nombre}`;
-  if (a.tipo === 'whatsapp') return `💬 WhatsApp a ${a.nombre}`;
+  if (a.tipo === 'llamar') return `📞 Llamar a ${esc(a.nombre)}`;
+  if (a.tipo === 'whatsapp') return `💬 WhatsApp a ${esc(a.nombre)}`;
   return '🗺️ Abrir GPS';
 }
 
-function runAccion(a) {
+async function runAccion(a) {
+  if (!a) return;
   logEvent('accion', { accion: a.tipo });
   if (a.tipo === 'gps') {
     const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.destino)}`;
     window.open(url, '_blank', 'noopener');
     return;
   }
+  // Los teléfonos quedan solo en este celular: nunca viajan a la nube.
   let c = contactos[a.contacto_id];
   if (!c || !c.telefono) {
-    const input = window.prompt(`¿Cuál es el número de ${a.nombre}?\n(con código de país, ej: 5491112345678)`);
+    const input = await dialogo({
+      titulo: `Número de ${a.nombre}`,
+      texto: 'Con código de país, por ejemplo 5491112345678. Queda guardado solo en este teléfono.',
+      campo: 'tel', ok: 'Guardar', cancel: 'Cancelar'
+    });
     if (!input) return;
     c = { id: a.contacto_id, nombre: a.nombre, telefono: input, whatsapp: true };
     contactos[c.id] = c;
-    saveJSON(KEYS.contactos, contactos);
+    saveJSON(key('contactos'), contactos);
   }
   const phone = c.telefono.replace(/\D/g, '');
   if (a.tipo === 'llamar') {
@@ -855,10 +1152,7 @@ function runAccion(a) {
   }
 }
 
-/* ==========================================================
-   ANIMACIONES DE ACCIÓN
-   ========================================================== */
-
+/* ---------- animaciones de las acciones ---------- */
 function animThen(sel, cls, fn) {
   if (animLock) return;
   const el = sel ? document.querySelector(sel) : null;
@@ -869,20 +1163,17 @@ function animThen(sel, cls, fn) {
   setTimeout(() => { animLock = false; fn(); }, ms);
 }
 
-/* ==========================================================
-   ACCIONES SOBRE TAREAS
-   ========================================================== */
-
+/* ---------- cambios de estado ---------- */
 function marcarHecha(t) {
   t.estado = t.estado === 'hecha' ? 'pendiente' : 'hecha';
   logEvent('accion_tarea', { accion: t.estado === 'hecha' ? 'hecha' : 'deshecha', franja: t.franja, con_hora: t.hora_fija !== null });
-  persistTareas();
+  guardarTarea(t);
 }
 
 function descartar(t) {
   t.estado = 'descartada';
   logEvent('accion_tarea', { accion: 'descartar', franja: t.franja, con_hora: t.hora_fija !== null });
-  persistTareas();
+  guardarTarea(t);
 }
 
 function moveToTomorrowManana(t) {
@@ -922,7 +1213,7 @@ function posponerAuto(t) {
     else { moveToTomorrowManana(t); msg = 'Queda para mañana a la mañana.'; }
   }
   logEvent('accion_tarea', { accion: 'posponer', de: antes, a: t.franja, con_hora: t.hora_fija !== null });
-  persistTareas();
+  guardarTarea(t);
   return msg;
 }
 
@@ -931,19 +1222,18 @@ function posponerA(t, opt) {
   if (opt === 'mas15') return posponerAuto(t);
   const antes = t.franja;
   let msg;
+  t.veces_pospuesta++;
   if (opt === 'manana_sig') {
-    t.veces_pospuesta++;
     moveToTomorrowManana(t);
     msg = 'Queda para mañana.';
   } else {
-    t.veces_pospuesta++;
     t.estado = 'pospuesta';
     t.franja = opt;
     t.hora_fija = null;
     msg = `Queda para ${minus(META[opt].luego)}.`;
   }
   logEvent('accion_tarea', { accion: 'posponer_elegido', de: antes, a: opt, con_hora: false });
-  persistTareas();
+  guardarTarea(t);
   return msg;
 }
 
@@ -964,16 +1254,14 @@ function posponerOpciones(t) {
   return opts;
 }
 
-/* ==========================================================
-   CIERRE DE FRANJA, CIERRE DE DÍA Y PENDIENTES DE AYER
-   ========================================================== */
+/* ---------- cierre de franja y de día ---------- */
 
 // Lo pendiente sin hora de una franja que ya terminó pasa a la siguiente
 function advanceStale() {
   const hoy = todayKey();
   const f = calc();
   const min = nowMin();
-  let moved = 0;
+  const movidas = [];
   for (const t of tasks) {
     if (t.fecha !== hoy || !OPEN.includes(t.estado) || t.hora_fija !== null) continue;
     const k = resolveKey(t.franja, f);
@@ -981,70 +1269,47 @@ function advanceStale() {
     const next = nextOpenFranja(k, f, min) || 'noche';
     logEvent('avance_franja', { de: k, a: next });
     t.franja = next;
-    moved++;
+    movidas.push(t);
   }
-  if (moved) { persistTareas(); queueSync(); }
-  return moved;
+  if (movidas.length) { guardarVarias(movidas); queueSync(); }
+  return movidas.length;
 }
 
+// Día nuevo: lo pendiente de días anteriores pasa a la Mañana de hoy, sin
+// hora, y se marca como "de ayer" para preguntar con calma qué pasó.
 function rollover() {
   const hoy = todayKey();
   if (registro.fecha === hoy) return;
-  const ids = [];
+  const movidas = [];
   tasks.forEach(t => {
     if (t.fecha < hoy && OPEN.includes(t.estado)) {
       t.fecha = hoy;
       t.franja = 'manana';
       t.hora_fija = null;
-      ids.push(t.id);
+      t.arrastrada = hoy;
+      movidas.push(t);
     }
   });
-  // las tareas resueltas de hace más de 30 días se limpian
-  const limite = dateKey(addDays(new Date(), -30));
-  tasks = tasks.filter(t => OPEN.includes(t.estado) || t.fecha >= limite);
-  registro = { fecha: hoy, pendientes_de_ayer: ids, respondido: ids.length === 0 };
-  if (ids.length) logEvent('pendientes_ayer', { cantidad: ids.length });
-  persistTareas();
-  saveJSON(KEYS.registro, registro);
+  // Las resueltas de hace más de 3 días se limpian: no se ven en ningún lado
+  // y, con cuenta, cada tarea guardada se vuelve a leer al abrir la app
+  // (el plan gratis de Firestore cuenta lecturas por día).
+  const limite = dateKey(addDays(new Date(), -3));
+  const viejas = tasks.filter(t => !OPEN.includes(t.estado) && t.fecha < limite);
+  if (viejas.length) {
+    const fuera = new Set(viejas.map(t => t.id));
+    tasks = tasks.filter(t => !fuera.has(t.id));
+    if (modo === 'nube') borrarTareasNube([...fuera]);
+  }
+  registro = { fecha: hoy, pendientes_de_ayer: movidas.map(t => t.id), respondido: false };
+  if (movidas.length) logEvent('pendientes_ayer', { cantidad: movidas.length });
+  if (movidas.length) guardarVarias(movidas);
+  else if (viejas.length) persistLocal();
+  saveJSON(key('registro'), registro);
   queueSync();
 }
 
-function renderPend() {
-  const wrap = $('#pend');
-  if (registro.respondido) { wrap.classList.add('hidden'); wrap.innerHTML = ''; return; }
-
-  const list = registro.pendientes_de_ayer
-    .map(id => tasks.find(t => t.id === id))
-    .filter(t => t && OPEN.includes(t.estado) && t.fecha === todayKey());
-
-  if (!list.length) {
-    registro.respondido = true;
-    saveJSON(KEYS.registro, registro);
-    wrap.classList.add('hidden');
-    wrap.innerHTML = '';
-    return;
-  }
-
-  wrap.classList.remove('hidden');
-  wrap.innerHTML = `
-    <div class="rounded-[1.5rem] bg-white/70 p-4 soft-shadow">
-      <p class="text-[15px] font-medium">¿Pudiste hacer estas?</p>
-      <p class="mt-1 text-[13px] text-muted">Lo que no hagas queda en la mañana de hoy.</p>
-      <div class="mt-3 space-y-2">
-        ${list.map(t => `
-          <div data-tid="${t.id}" class="flex items-center gap-2 rounded-xl bg-white/60 px-3 py-2">
-            <span class="flex-1 text-[14px] leading-snug">${esc(t.texto)}</span>
-            <button data-pend-ok="${t.id}" class="rounded-full px-3 py-1.5 text-[12px] font-bold text-ink" style="background:#F5C2A0">Hecha</button>
-            <button data-pend-no="${t.id}" class="rounded-full border border-[#E6DFCD] px-3 py-1.5 text-[12px] text-muted">Descartar</button>
-          </div>`).join('')}
-      </div>
-      <button id="pend-close" class="mt-3 w-full rounded-full py-2.5 text-[13px] text-muted">Listo, así queda</button>
-    </div>`;
-}
-
-/* ==========================================================
-   AVISOS DENTRO DE LA APP (mientras está abierta)
-   ========================================================== */
+/* ===================== avisos dentro de la app =====================
+   Mientras la app está abierta: una tarjeta arriba, sin insistir. */
 
 function beep() {
   try {
@@ -1064,57 +1329,56 @@ function beep() {
   } catch (e) { /* sin audio: silencio */ }
 }
 
-function mostrarAviso(t, key) {
+function mostrarAviso(t, k) {
   logEvent('aviso', { aviso_tipo: t.hora_fija !== null ? 'hora_fija' : 'sin_hora', pospuesta: t.estado === 'pospuesta' });
-  avisoActivo = { id: t.id, key };
+  avisoActivo = { id: t.id, key: k };
   const texto = minus(t.texto);
   $('#aviso-txt').textContent = t.hora_fija !== null
     ? (t.estado === 'pospuesta' && t.veces_pospuesta > 0
         ? `Recordatorio: ${texto}. Cuando quieras, acá lo tenés.`
         : `A las ${fmt(t.hora_fija)}: ${texto}. Cuando quieras, acá lo tenés.`)
     : `Cuando puedas: ${texto}.`;
-  $('#aviso').classList.remove('hidden');
-  avisosHechos.push(key);
+  $('#aviso').classList.remove('hide');
+  avisosHechos.push(k);
   if (avisosHechos.length > 300) avisosHechos = avisosHechos.slice(-300);
-  saveJSON(KEYS.avisos, avisosHechos);
+  saveJSON(key('avisos'), avisosHechos);
 }
 
 function cerrarAviso() {
   avisoActivo = null;
-  $('#aviso').classList.add('hidden');
+  $('#aviso').classList.add('hide');
 }
 
 function checkAvisos() {
-  if (avisoActivo) return;
+  if (avisoActivo || !appAbierta) return;
   const f = calc();
   const min = nowMin();
   const hoy = todayKey();
 
   for (const t of tasks) {
     if (t.fecha !== hoy || !OPEN.includes(t.estado)) continue;
-
     if (t.hora_fija !== null) {
       const pos = t.estado === 'pospuesta' && t.veces_pospuesta > 0;
       const inicio = pos ? t.hora_fija : t.hora_fija - aj.avisos.hora_fija_min;
       const largo = pos ? 15 : aj.avisos.hora_fija_min;
       const elapsed = (min - ((inicio + 1440) % 1440) + 1440) % 1440;
-      const key = `${t.id}|${t.hora_fija}|${t.veces_pospuesta}`;
-      if (elapsed < largo && !avisosHechos.includes(key)) { mostrarAviso(t, key); return; }
+      const k = `${t.id}|${t.hora_fija}|${t.veces_pospuesta}`;
+      if (elapsed < largo && !avisosHechos.includes(k)) { mostrarAviso(t, k); return; }
     } else {
-      const k = resolveKey(t.franja, f);
-      const ini = (franjaEnd(k, f) - aj.avisos.sin_hora_min + 1440) % 1440;
+      const fk = resolveKey(t.franja, f);
+      const ini = (franjaEnd(fk, f) - aj.avisos.sin_hora_min + 1440) % 1440;
       const elapsed = (min - ini + 1440) % 1440;
-      const key = `${t.id}|sh|${hoy}|${k}`;
-      if (elapsed < aj.avisos.sin_hora_min && !avisosHechos.includes(key)) { mostrarAviso(t, key); return; }
+      const k = `${t.id}|sh|${hoy}|${fk}`;
+      if (elapsed < aj.avisos.sin_hora_min && !avisosHechos.includes(k)) { mostrarAviso(t, k); return; }
     }
   }
 }
 
-/* ==========================================================
-   AVISOS AL CELULAR (ntfy)
-   Cada tarea tiene un aviso programado en ntfy con su id.
-   Si la tarea cambia, el aviso se reemplaza; si se resuelve, se cancela.
-   ========================================================== */
+/* ===================== avisos al celular (ntfy) =====================
+   Cada tarea tiene un aviso programado en ntfy con su propio id.
+   Lo que está programado se guarda EN LA TAREA (campo push): así, si la
+   marcás como hecha desde otro teléfono, ese teléfono sabe que tiene que
+   cancelar el aviso, aunque no haya sido él quien lo programó. */
 
 function appUrl() { return location.origin + location.pathname; }
 
@@ -1140,16 +1404,16 @@ async function ntfyPublish(id, plan) {
   }, plan.msg);
 }
 
-async function ntfyCancel(id) {
-  await fetch(`${NTFY}/${aj.push.topic}/${id}/delete`, { method: 'GET', mode: 'no-cors', cache: 'no-store' });
+async function ntfyCancel(id, topic = aj.push.topic) {
+  await fetch(`${NTFY}/${topic}/${id}/delete`, { method: 'GET', mode: 'no-cors', cache: 'no-store' });
 }
 
+// Lo que identifica a la tarea en el momento de programar su aviso.
 function pushKey(t, f) { return [t.fecha, t.hora_fija, t.veces_pospuesta, resolveKey(t.franja, f), t.texto].join('|'); }
 
 function pushPlan(t, ahora, f = calc()) {
   if (!OPEN.includes(t.estado)) return null;
-  let at;
-  let msg;
+  let at, msg;
   if (t.hora_fija !== null) {
     const hora = atDate(t.fecha, t.hora_fija).getTime() / 1000;
     const lead = aj.avisos.hora_fija_min;
@@ -1159,7 +1423,7 @@ function pushPlan(t, ahora, f = calc()) {
   } else {
     const k = resolveKey(t.franja, f);
     let end = franjaEnd(k, f);
-    let start = k === 'madrugada' ? f.madrugada.start : f[k].start;
+    const start = franjaStart(k, f);
     if (k === 'noche' && f.noche.wraps) end += 1440;
     at = atDate(t.fecha, Math.max(start, end - aj.avisos.sin_hora_min)).getTime() / 1000;
     msg = `Cuando puedas: ${minus(t.texto)}.`;
@@ -1171,50 +1435,57 @@ function pushPlan(t, ahora, f = calc()) {
 }
 
 async function syncPush() {
-  if (!aj.push.activo || !aj.push.topic) return;
+  if (!appAbierta || !aj.push.activo || !aj.push.topic) return;
   if (pushBusy) { pushAgain = true; return; }
   pushBusy = true;
-  let enviados = 0;
-  let errores = 0;
+  let enviados = 0, cancelados = 0, errores = 0;
+  const cambiadas = [];
   try {
     const f = calc();
     const ahora = nowSec();
-    const deseados = {};
-    for (const t of tasks) {
-      if (!OPEN.includes(t.estado)) continue;
-      const key = pushKey(t, f);
-      const cur = pushMap[t.id];
-      if (cur && cur.key === key && cur.at <= ahora) { deseados[t.id] = 'enviado'; continue; }
-      const plan = pushPlan(t, ahora, f);
-      if (plan) { plan.key = key; deseados[t.id] = plan; }
-    }
-    for (const id of Object.keys(pushMap)) {
-      if (deseados[id]) continue;
-      if (pushMap[id].at > ahora + 5) {
-        try { await ntfyCancel(id); } catch (e) { errores++; continue; }
+    for (const t of tasks.slice()) {
+      const cur = t.push || null;
+      const abierta = OPEN.includes(t.estado);
+      const k = abierta ? pushKey(t, f) : null;
+      // Ya avisada: la tarea no cambió desde que se programó y la hora pasó.
+      if (abierta && cur && cur.key === k && cur.at <= ahora) continue;
+      const plan = abierta ? pushPlan(t, ahora, f) : null;
+      if (plan) {
+        if (cur && cur.sig === plan.sig) {
+          if (cur.key !== k) { t.push = Object.assign({}, cur, { key: k }); cambiadas.push(t); }
+          continue;
+        }
+        try {
+          await ntfyPublish(t.id, plan);
+          // Mientras se enviaba, la tarea pudo resolverse o borrarse (en este
+          // teléfono o en otro): entonces el aviso recién programado se cancela.
+          const hoyEs = tasks.find(x => x.id === t.id);
+          if (!hoyEs || !OPEN.includes(hoyEs.estado)) { await ntfyCancel(t.id); cancelados++; continue; }
+          t.push = { at: plan.at, sig: plan.sig, key: k };
+          cambiadas.push(t);
+          enviados++;
+        } catch (e) { errores++; }
+      } else if (cur) {
+        if (cur.at > ahora + 5) {
+          try { await ntfyCancel(t.id); cancelados++; } catch (e) { errores++; continue; }
+          t.push = null;
+          cambiadas.push(t);
+        } else if (!abierta) {
+          // Resuelta y con el aviso ya pasado: solo se limpia la marca.
+          t.push = null;
+          cambiadas.push(t);
+        }
       }
-      delete pushMap[id];
     }
-    for (const id of Object.keys(deseados)) {
-      const plan = deseados[id];
-      if (plan === 'enviado') continue;
-      const cur = pushMap[id];
-      if (cur && cur.sig === plan.sig) { cur.key = plan.key; continue; }
-      try {
-        await ntfyPublish(id, plan);
-        pushMap[id] = { at: plan.at, sig: plan.sig, key: plan.key };
-        enviados++;
-      } catch (e) { errores++; }
-    }
-    saveJSON(KEYS.push, pushMap);
+    guardarPush(cambiadas);
     const hora = new Date();
     pushEstado = errores
       ? 'Sin conexión: los avisos se programan cuando abras la app con internet.'
       : `Avisos al día · revisado a las ${pad(hora.getHours())}:${pad(hora.getMinutes())}.`;
-    if (enviados || errores) logEvent('push_sync', { enviados, errores });
+    if (enviados || cancelados || errores) logEvent('push_sync', { enviados, cancelados, errores });
   } finally {
     pushBusy = false;
-    if (!$('#config').classList.contains('hidden')) renderPushPanel();
+    if (!$('#config').classList.contains('hide')) renderPushPanel();
     if (pushAgain) { pushAgain = false; queueSync(); }
   }
 }
@@ -1228,26 +1499,29 @@ function renderPushPanel() {
   const p = aj.push;
   $('#push-topic').textContent = p.topic;
   $('#push-toggle').textContent = p.activo ? 'Desactivar avisos al celular' : 'Activar avisos al celular';
-  $('#push-estado').textContent = p.activo ? (pushEstado || 'Activado.') : 'Desactivado. Seguí los pasos y tocá Activar.';
+  $('#push-estado').textContent = p.activo ? (pushEstado || 'Activado.') : 'Desactivado. Instalá ntfy, suscribite a tu canal y tocá Activar.';
   $('#push-ntfy').href = `ntfy://ntfy.sh/${p.topic}`;
 }
 
 async function pushToggle() {
   if (aj.push.activo) {
     aj.push.activo = false;
-    persistAjustes();
+    guardarAjustes();
     const ahora = nowSec();
-    for (const id of Object.keys(pushMap)) {
-      if (pushMap[id].at > ahora) { try { await ntfyCancel(id); } catch (e) { /* sin conexión */ } }
+    const limpias = [];
+    for (const t of tasks) {
+      if (!t.push) continue;
+      if (t.push.at > ahora) { try { await ntfyCancel(t.id); } catch (e) { /* sin conexión */ } }
+      t.push = null;
+      limpias.push(t);
     }
-    pushMap = {};
-    saveJSON(KEYS.push, pushMap);
+    guardarPush(limpias);
     pushEstado = '';
     logEvent('push_activo', { valor: false });
     toast('Avisos al celular desactivados.');
   } else {
     aj.push.activo = true;
-    persistAjustes();
+    guardarAjustes();
     logEvent('push_activo', { valor: true });
     toast('Avisos al celular activados.');
     syncPush();
@@ -1268,16 +1542,26 @@ async function pushTest(seg) {
   }
 }
 
-// Botones "Listo" y "En un rato" de la notificación: abren la app con #hecha-id o #luego-id
-function handleHash() {
+/* ---------- botones "Listo" y "En un rato" de la notificación ----------
+   Abren la app con #hecha-<id> o #luego-<id>. Con cuenta, las tareas
+   tardan un momento en llegar: la acción espera a que estén. */
+function leerHash() {
   const m = (location.hash || '').match(/^#(hecha|luego)-([A-Za-z0-9_]+)$/);
   if (!m) return;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* nada */ }
-  const t = tasks.find(x => x.id === m[2]);
+  hashPendiente = m[1] + ':' + m[2];
+  if (appAbierta) procesarHash();
+}
+
+function procesarHash() {
+  if (!hashPendiente) return;
+  const [accion, id] = hashPendiente.split(':');
+  hashPendiente = '';
+  const t = tasks.find(x => x.id === id);
   if (!t || !OPEN.includes(t.estado)) { toast('Esa tarea ya estaba resuelta.'); return; }
-  if (m[1] === 'hecha') {
+  if (accion === 'hecha') {
     t.estado = 'hecha';
-    persistTareas();
+    guardarTarea(t);
     logEvent('accion_tarea', { accion: 'hecha_desde_notificacion' });
     toast('Listo, marcada como hecha.');
   } else {
@@ -1288,110 +1572,546 @@ function handleHash() {
   queueSync();
 }
 
-/* ==========================================================
-   PRÓXIMAMENTE: tareas de otros días
-   ========================================================== */
+/* ===================== ingreso =====================
+   Igual que en Vike: mail y contraseña, o Google. */
+let authVista = 'login', authBusy = false;
 
-function renderProx() {
-  const wrap = $('#prox');
-  const hoy = todayKey();
-  const manana = tomorrowKey();
-  const lim = dateKey(addDays(new Date(), PROX_DIAS));
+const GICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.7-.4-4H24v7.3h12c-.2 2-1.5 5-4.4 7l6.7 5.2c4-3.7 6.7-9.2 6.7-15.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.2-7.6 2.2-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.5 28.4c-.5-1.4-.8-2.9-.8-4.4s.3-3 .7-4.4l-7.1-5.5C2.9 17 2 20.4 2 24s.9 7 2.3 9.9l7.2-5.5z"/><path fill="#EA4335" d="M24 10.3c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4.1 29.9 2 24 2 15.4 2 8 6.9 4.3 14.1l7.1 5.5c1.9-5.3 6.8-9.3 12.6-9.3z"/></svg>';
 
-  const list = tasks
-    .filter(t => t.fecha > hoy && OPEN.includes(t.estado))
-    .sort((a, b) => a.fecha.localeCompare(b.fecha) || ((a.hora_fija ?? 9999) - (b.hora_fija ?? 9999)));
-
-  if (!list.length) { wrap.classList.add('hidden'); wrap.innerHTML = ''; return; }
-
-  const dia = (k) => k === manana ? 'Mañana' : capital(fechaCorta(k));
-  const linea = (t) => `
-    <li data-tid="${t.id}" class="flex items-start gap-3 py-2">
-      <span class="w-[6.5rem] shrink-0 text-[12px] leading-snug text-muted">${esc(dia(t.fecha))}<br>${t.hora_fija !== null ? fmt(t.hora_fija) : esc(minus(META[t.franja].nombre))}</span>
-      <span class="flex-1 text-[14px] leading-snug">${esc(t.texto)}</span>
-      <button data-prox-del="${t.id}" aria-label="Quitar" class="px-1 text-lg leading-none text-muted/70">×</button>
-    </li>`;
-  const cerca = list.filter(t => t.fecha <= lim);
-  const lejos = list.filter(t => t.fecha > lim);
-  const primera = list[0];
-
-  wrap.classList.remove('hidden');
-  wrap.innerHTML = `
-    <div class="rounded-[1.25rem] bg-white/60 px-4 py-3 soft-shadow">
-      <button id="prox-toggle" class="flex w-full items-center justify-between gap-3 text-left">
-        <span class="min-w-0">
-          <span class="block text-[13px] font-medium">Próximamente</span>
-          ${proxOpen ? '' : `<span class="block truncate text-[12px] text-muted">${esc(dia(primera.fecha))}: ${esc(primera.texto)}</span>`}
-        </span>
-        <span class="shrink-0 text-[12px] text-muted">${proxOpen ? 'ocultar' : 'ver'}</span>
-      </button>
-      ${proxOpen ? `
-        ${cerca.length ? `<ul class="mt-2 divide-y divide-[#E6DFCD]">${cerca.map(linea).join('')}</ul>` : ''}
-        ${lejos.length ? `<p class="mt-3 text-[11px] font-bold tracking-[0.2em] text-muted">MÁS ADELANTE</p><ul class="divide-y divide-[#E6DFCD]">${lejos.map(linea).join('')}</ul>` : ''}` : ''}
-    </div>`;
+function mostrar(p) {
+  ['boot', 'auth', 'app'].forEach(k => $('#' + k).classList.toggle('hide', k !== p));
 }
 
-/* ==========================================================
-   RENDER DEL TABLERO
-   ========================================================== */
+function authErr(t) {
+  const e = $('#authErr');
+  if (!t) { e.classList.add('hide'); return; }
+  e.textContent = t;
+  e.classList.remove('hide');
+}
+
+function msgError(e) {
+  const c = String((e && e.code) || e);
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'Mail o contraseña incorrectos.';
+  if (c.includes('email-already-in-use')) return 'Ese mail ya tiene cuenta. Entrá con tu contraseña.';
+  if (c.includes('weak-password')) return 'La contraseña tiene que tener al menos 6 caracteres.';
+  if (c.includes('invalid-email')) return 'Ese mail no es válido.';
+  if (c.includes('too-many-requests')) return 'Demasiados intentos. Esperá unos minutos.';
+  if (c.includes('popup-blocked') || c.includes('popup-closed')) return 'El navegador bloqueó la ventana de Google. Probá de nuevo.';
+  if (c.includes('network')) return 'Sin conexión. Revisá la señal.';
+  if (c.includes('unauthorized-domain')) return 'Este dominio todavía no está autorizado en Firebase.';
+  if (c.includes('operation-not-allowed')) return 'Esa forma de entrar todavía no está activada en Firebase.';
+  if (c.includes('requires-recent-login')) return 'Por seguridad, salí y volvé a entrar antes de hacer esto.';
+  return 'No se pudo: ' + c;
+}
+
+function pintarAuth() {
+  authErr('');
+  authBusy = false;
+  const b = $('#authBody');
+  if (authVista === 'login') {
+    b.innerHTML = `<h2>Entrar</h2>
+      <button type="button" class="gbtn" id="bGoogle">${GICON} Entrar con Google</button>
+      <p class="or">o con tu mail</p>
+      <label class="lbl" for="aMail">Mail</label><input class="inp" id="aMail" type="email" autocomplete="username" inputmode="email">
+      <label class="lbl" for="aPass">Contraseña</label><input class="inp" id="aPass" type="password" autocomplete="current-password">
+      <button class="big" id="bEntrar" type="button">Entrar</button>
+      <div class="lnks"><button class="lnk" type="button" id="bCrear">Crear una cuenta</button><button class="lnk" type="button" id="bOlvide">Olvidé mi contraseña</button></div>
+      <button class="lnk center" type="button" id="bLocal">Probar sin cuenta (queda solo en este teléfono)</button>`;
+    $('#bGoogle').onclick = conGoogle;
+    $('#bEntrar').onclick = entrarMail;
+    $('#bCrear').onclick = () => { authVista = 'alta'; pintarAuth(); };
+    $('#bOlvide').onclick = recuperar;
+    $('#bLocal').onclick = usarSinCuenta;
+    $('#aPass').onkeydown = e => { if (e.key === 'Enter') entrarMail(); };
+  } else {
+    b.innerHTML = `<h2>Crear cuenta</h2>
+      <button type="button" class="gbtn" id="bGoogle">${GICON} Continuar con Google</button>
+      <p class="or">o con tu mail</p>
+      <label class="lbl" for="aNom">Tu nombre</label><input class="inp" id="aNom" autocomplete="given-name">
+      <label class="lbl" for="aMail">Mail</label><input class="inp" id="aMail" type="email" autocomplete="username" inputmode="email">
+      <label class="lbl" for="aPass">Contraseña (6 o más)</label><input class="inp" id="aPass" type="password" autocomplete="new-password">
+      <button class="big" id="bAlta" type="button">Crear cuenta</button>
+      <div class="lnks"><button class="lnk" type="button" id="bVolver">Ya tengo cuenta</button></div>`;
+    $('#bGoogle').onclick = conGoogle;
+    $('#bAlta').onclick = altaMail;
+    $('#bVolver').onclick = () => { authVista = 'login'; pintarAuth(); };
+  }
+  mostrar('auth');
+}
+
+function ocupado(v, txt) {
+  authBusy = v;
+  const b = $('#authBody .big');
+  if (!b) return;
+  if (!b.dataset.txt) b.dataset.txt = b.textContent;
+  b.disabled = v;
+  b.textContent = v && txt ? txt : b.dataset.txt;
+}
+
+async function entrarMail() {
+  if (authBusy) return;
+  authErr('');
+  const m = $('#aMail').value.trim(), p = $('#aPass').value;
+  if (!m || !p) return authErr('Completá mail y contraseña.');
+  ocupado(true, 'Entrando…');
+  try { await FB.signInWithEmailAndPassword(auth, m, p); }
+  catch (e) { ocupado(false); authErr(msgError(e)); }
+}
+
+async function altaMail() {
+  if (authBusy) return;
+  authErr('');
+  const n = $('#aNom').value.trim(), m = $('#aMail').value.trim(), p = $('#aPass').value;
+  if (!n) return authErr('Poné tu nombre.');
+  if (!m || p.length < 6) return authErr('Completá el mail y una contraseña de 6 o más caracteres.');
+  ocupado(true, 'Creando…');
+  try {
+    const c = await FB.createUserWithEmailAndPassword(auth, m, p);
+    await FB.updateProfile(c.user, { displayName: n });
+    yo.nombre = n;
+    // La ficha puede haberse creado antes de que llegara el nombre.
+    FB.setDoc(FB.doc(db, 'usuarios', c.user.uid), { nombre: n }, { merge: true }).catch(e => console.error('nombre', e));
+  } catch (e) { ocupado(false); authErr(msgError(e)); }
+}
+
+async function conGoogle() {
+  authErr('');
+  const p = new FB.GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  try { await FB.signInWithPopup(auth, p); }
+  catch (e) {
+    const c = String((e && e.code) || '');
+    if (c.includes('popup-blocked') || c.includes('popup-closed') || c.includes('cancelled-popup')) {
+      try { await FB.signInWithRedirect(auth, p); } catch (e2) { authErr(msgError(e2)); }
+    } else authErr(msgError(e));
+  }
+}
+
+async function recuperar() {
+  const m = $('#aMail').value.trim();
+  if (!m) return authErr('Escribí tu mail arriba y volvé a tocar.');
+  try { await FB.sendPasswordResetEmail(auth, m); authErr(''); toast('Te mandamos un mail para cambiar la contraseña.'); }
+  catch (e) { authErr(msgError(e)); }
+}
+
+// Sin cuenta: todo queda en este teléfono. Se recuerda para la próxima vez.
+function usarSinCuenta() {
+  try { localStorage.setItem('zs3_modo', 'local'); } catch (e) { /* nada */ }
+  entrarLocal();
+}
+
+// Desde el menú, estando sin cuenta.
+function irAIngresar() {
+  closeConfig();
+  appAbierta = false;
+  try { localStorage.removeItem('zs3_modo'); } catch (e) { /* nada */ }
+  authVista = 'alta';
+  pintarAuth();
+}
+
+/* ===================== datos: sin cuenta y con cuenta ===================== */
+let subs = [], listo = {}, primera = true, arranqueTimer = 0, pintarPend = 0, completada = false;
+let cola = [], colaTimer = 0;
+
+const uref = () => FB.doc(db, 'usuarios', uidActual);
+const tref = id => FB.doc(db, 'usuarios', uidActual, 'tareas', id);
+
+function cortar() {
+  subs.forEach(f => { try { f(); } catch (e) { /* nada */ } });
+  subs = [];
+  clearTimeout(arranqueTimer);
+}
+
+// Lo que se guarda en cada teléfono, aparte por cuenta.
+function cargarLocales() {
+  contactos = loadJSON(key('contactos'), {});
+  avisosHechos = loadJSON(key('avisos'), []);
+  registro = loadJSON(key('registro'), { fecha: '', pendientes_de_ayer: [], respondido: true });
+  cola = loadJSON(key('cola'), []);
+}
+
+/* ---------- sin cuenta ---------- */
+function entrarLocal() {
+  cortar();
+  modo = 'local';
+  uidActual = null;
+  yo = { nombre: '', email: '' };
+  consentimiento = null;
+  aj = mergeAjustes(loadJSON(key('ajustes'), null));
+  if (!aj.push.topic) { aj.push.topic = newTopic(); saveJSON(key('ajustes'), aj); }
+  tasks = loadJSON(key('tareas'), []);
+  cargarLocales();
+  // El prototipo guardaba los avisos programados aparte: pasan a cada tarea.
+  const viejo = loadJSON('zs_v2_push', null);
+  if (viejo && typeof viejo === 'object') {
+    tasks.forEach(t => { if (viejo[t.id] && !t.push) t.push = viejo[t.id]; });
+    persistLocal();
+    try { localStorage.removeItem('zs_v2_push'); } catch (e) { /* nada */ }
+  }
+  abrirApp();
+}
+
+/* ---------- con cuenta ---------- */
+function entrarNube(u) {
+  cortar();
+  appAbierta = false;
+  primera = true;
+  listo = {};
+  completada = false;
+  modo = 'nube';
+  uidActual = u.uid;
+  yo = { nombre: u.displayName || '', email: u.email || '' };
+  consentimiento = null;
+  aj = clone(DEFAULT_AJUSTES);
+  tasks = [];
+  cargarLocales();
+  mostrar('boot');
+  $('#bootTxt').textContent = 'Cargando tus tareas…';
+  arranqueTimer = setTimeout(lento, 20000);
+
+  // Ficha de la persona: ajustes, canal de avisos y permiso de uso de datos.
+  subs.push(FB.onSnapshot(uref(), { includeMetadataChanges: true }, s => {
+    if (!s.exists()) {
+      // Sin señal todavía no sabemos si existe: esperamos al servidor
+      // antes de crear nada, para no pisar los ajustes que ya tenía.
+      if (s.metadata && s.metadata.fromCache) return;
+      crearUsuario(u);
+      return;
+    }
+    const d = s.data();
+    const deCache = !!(s.metadata && s.metadata.fromCache);
+    // Al crear la cuenta con mail, el nombre puede llegar a la ficha antes
+    // que el resto: entonces se completa lo que falta, una sola vez. (Un
+    // campo con la hora del servidor todavía sin confirmar viene en null,
+    // pero viene: por eso se mira si falta, no si está vacío.)
+    if (d.creado === undefined && !deCache && !completada) {
+      completada = true;
+      FB.setDoc(uref(), { email: String(u.email || '').toLowerCase(), creado: FB.serverTimestamp(), app: APP_V }, { merge: true })
+        .catch(e => errorNube('completar', e));
+    }
+    if (!d.ajustes) {
+      if (deCache) return;            // se espera al servidor antes de decidir
+      aj = ajustesIniciales();
+      escribirAjustes();
+    } else {
+      aj = mergeAjustes(d.ajustes);
+      if (!aj.push.topic) { aj.push.topic = newTopic(); escribirAjustes(); }
+    }
+    yo = { nombre: d.nombre || yo.nombre, email: d.email || yo.email };
+    consentimiento = d.consentimiento ? !!d.consentimiento.uso : null;
+    listo.usuario = true;
+    if (primera) arrancar();
+    else {
+      pintar();
+      if (!$('#config').classList.contains('hide')) { renderPushPanel(); renderCuenta(); }
+      queueSync();
+    }
+  }, e => errorNube('usuario', e)));
+
+  subs.push(FB.onSnapshot(FB.collection(db, 'usuarios', uidActual, 'tareas'), s => {
+    tasks = s.docs.map(d => Object.assign({}, d.data(), { id: d.id }));
+    listo.tareas = true;
+    if (primera) arrancar();
+    else { pintar(); queueSync(); }
+  }, e => errorNube('tareas', e)));
+}
+
+// Cuenta nueva: arranca con los horarios y el canal de ntfy que ya se usaban
+// en este teléfono sin cuenta. Así quien ya estaba suscripto en ntfy sigue
+// recibiendo los avisos sin volver a configurar nada.
+function ajustesIniciales() {
+  const a = mergeAjustes(loadJSON('zs_v2_ajustes', null));
+  if (!a.push.topic) a.push.topic = newTopic();
+  return a;
+}
+
+function crearUsuario(u) {
+  const a = ajustesIniciales();
+  FB.setDoc(uref(), {
+    nombre: u.displayName || yo.nombre || '',
+    email: String(u.email || '').toLowerCase(),
+    creado: FB.serverTimestamp(),
+    app: APP_V,
+    ajustes: a
+  }, { merge: true }).catch(e => errorNube('crear', e));
+}
+
+function arrancar() {
+  if (!primera || !listo.usuario || !listo.tareas) return;
+  primera = false;
+  clearTimeout(arranqueTimer);
+  abrirApp();
+  migrarLocalANube();
+  if (consentimiento === null) setTimeout(pedirConsentimiento, 700);
+}
+
+// Nunca abrimos una app vacía: si tarda, lo decimos y damos salida.
+function lento() {
+  if (!primera) return;
+  $('#bootTxt').textContent = 'Está tardando más de lo normal. Puede ser la señal.';
+  let z = $('#bootBtns');
+  if (!z) {
+    z = document.createElement('div');
+    z.id = 'bootBtns';
+    z.className = 'boot-btns';
+    z.innerHTML = '<button type="button" class="btn line" id="bReint">Reintentar</button><button type="button" class="btn line" id="bSalirB">Salir</button>';
+    $('#boot').appendChild(z);
+  }
+  z.classList.remove('hide');
+  $('#bReint').onclick = () => location.reload();
+  $('#bSalirB').onclick = async () => { cortar(); try { await FB.signOut(auth); } catch (e) { /* nada */ } location.reload(); };
+}
+
+function pintar() {
+  clearTimeout(pintarPend);
+  pintarPend = setTimeout(() => { if (appAbierta) { render(); renderPend(); } }, 60);
+}
+
+function errorNube(donde, e) {
+  const c = String((e && e.code) || e);
+  console.error(donde, e);
+  logEvent('error', { donde, msg: c });
+  if (c.includes('permission-denied')) toast('La nube rechazó el cambio. Avisale a quien te pasó la app.');
+}
+
+/* ---------- escritura ---------- */
+function limpiarTarea(t) { return JSON.parse(JSON.stringify(t)); }
+
+function escribirTarea(t) {
+  FB.setDoc(tref(t.id), limpiarTarea(t)).catch(e => errorNube('guardar', e));
+}
+function escribirVarias(lista) {
+  for (let i = 0; i < lista.length; i += 400) {
+    const b = FB.writeBatch(db);
+    lista.slice(i, i + 400).forEach(t => b.set(tref(t.id), limpiarTarea(t)));
+    b.commit().catch(e => errorNube('guardar', e));
+  }
+}
+function escribirPush(lista) {
+  lista.forEach(t => FB.updateDoc(tref(t.id), { push: t.push ? clone(t.push) : null }).catch(e => {
+    // Si la tarea se borró desde otro teléfono, no hay nada que actualizar.
+    if (!String((e && e.code) || e).includes('not-found')) errorNube('push', e);
+  }));
+}
+function borrarTareasNube(ids) {
+  for (let i = 0; i < ids.length; i += 400) {
+    const b = FB.writeBatch(db);
+    ids.slice(i, i + 400).forEach(id => b.delete(tref(id)));
+    b.commit().catch(e => errorNube('borrar', e));
+  }
+}
+function escribirAjustes() {
+  FB.setDoc(uref(), { ajustes: JSON.parse(JSON.stringify(aj)), editado: FB.serverTimestamp() }, { merge: true })
+    .catch(e => errorNube('ajustes', e));
+}
+function escribirConsentimiento(v) {
+  consentimiento = v;
+  FB.setDoc(uref(), { consentimiento: { uso: v, fecha: FB.serverTimestamp(), app: APP_V } }, { merge: true })
+    .catch(e => errorNube('consentimiento', e));
+}
+
+/* ---------- datos de la prueba ----------
+   Se juntan de a tandas: un documento por tanda, no uno por toque. Si no
+   hay señal, Firestore los guarda en el teléfono y los manda al volver. */
+function encolarEvento(ev) {
+  cola.push(ev);
+  saveJSON(key('cola'), cola);
+  if (cola.length >= 25) enviarEventos();
+  else { clearTimeout(colaTimer); colaTimer = setTimeout(enviarEventos, 90000); }
+}
+
+function enviarEventos() {
+  clearTimeout(colaTimer);
+  if (modo !== 'nube' || consentimiento !== true || !cola.length || !db || !uidActual) return;
+  const lote = cola.splice(0, 150);
+  saveJSON(key('cola'), cola);
+  FB.addDoc(FB.collection(db, 'usuarios', uidActual, 'eventos'), { creado: FB.serverTimestamp(), app: APP_V, eventos: lote })
+    .catch(e => console.error('eventos', e));
+  if (cola.length) colaTimer = setTimeout(enviarEventos, 2000);
+}
+
+async function pedirConsentimiento() {
+  if (modo !== 'nube' || consentimiento !== null) return;
+  const si = await dialogo({
+    titulo: 'Ayudanos a mejorar ZERO STRESS',
+    texto: 'Durante la prueba, ¿nos dejás guardar en tu cuenta las frases que escribís y qué botones usás? Sirve para que la app entienda mejor cómo hablamos.\n\nTus teléfonos de contacto nunca salen de tu celular. Lo podés cambiar cuando quieras desde el menú.',
+    ok: 'Sí, dale',
+    cancel: 'Prefiero que no'
+  });
+  escribirConsentimiento(si);
+  logEvent('consentimiento', { valor: si });
+  toast(si ? 'Gracias. Lo podés cambiar en el menú.' : 'Entendido. No se guarda nada de eso.');
+}
+
+/* ---------- lo que había sin cuenta, a la cuenta ---------- */
+async function migrarLocalANube() {
+  const locales = loadJSON('zs_v2_tareas', []).filter(t => t && t.id && t.texto && OPEN.includes(t.estado));
+  if (!locales.length) return;
+  const ya = new Set(tasks.map(t => t.id));
+  const nuevas = locales.filter(t => !ya.has(t.id));
+  if (!nuevas.length) { try { localStorage.removeItem('zs_v2_tareas'); } catch (e) { /* nada */ } return; }
+  const si = await dialogo({
+    titulo: 'Tareas de este teléfono',
+    texto: `Tenés ${nuevas.length} ${nuevas.length === 1 ? 'tarea guardada' : 'tareas guardadas'} en este teléfono, de cuando usabas la app sin cuenta. ¿Las pasamos a tu cuenta?`,
+    ok: 'Sí, pasalas',
+    cancel: 'No, dejalas'
+  });
+  if (!si) return;
+  // Si la cuenta usa otro canal de ntfy, los avisos programados en el viejo
+  // se cancelan y se vuelven a programar en el nuevo. Si es el mismo, quedan.
+  const viejoTopic = (loadJSON('zs_v2_ajustes', {}) || {}).push?.topic;
+  if (viejoTopic !== aj.push.topic) {
+    const ahora = nowSec();
+    for (const t of nuevas) {
+      if (viejoTopic && t.push && t.push.at > ahora) { try { await ntfyCancel(t.id, viejoTopic); } catch (e) { /* nada */ } }
+      t.push = null;
+    }
+  }
+  agregarTareas(nuevas);
+  try { localStorage.removeItem('zs_v2_tareas'); } catch (e) { /* nada */ }
+  logEvent('migracion', { cantidad: nuevas.length });
+  toast(`Listo, pasé ${nuevas.length} ${nuevas.length === 1 ? 'tarea' : 'tareas'} a tu cuenta.`);
+  render();
+  queueSync();
+}
+
+/* ---------- salir y borrar la cuenta ---------- */
+async function salir() {
+  enviarEventos();
+  cortar();
+  closeConfig();
+  appAbierta = false;
+  try { await FB.signOut(auth); } catch (e) { /* nada */ }
+}
+
+// Play Store pide que quien crea una cuenta la pueda borrar desde la app,
+// con todos sus datos. Primero se borran los datos y al final la cuenta.
+async function borrarCuenta() {
+  const ok = await dialogo({
+    titulo: 'Borrar tu cuenta',
+    texto: 'Se borran tu cuenta, todas tus tareas y tus datos de uso. No se puede deshacer.',
+    ok: 'Borrar todo',
+    cancel: 'Cancelar'
+  });
+  if (!ok) return;
+  closeConfig();
+  toast('Borrando…');
+  const uid = uidActual;
+  try {
+    const ahora = nowSec();
+    for (const t of tasks) if (t.push && t.push.at > ahora) { try { await ntfyCancel(t.id); } catch (e) { /* nada */ } }
+    // Se cortan las escuchas antes de borrar la ficha: si no, la app la
+    // volvería a crear sola al ver que no existe.
+    cortar();
+    appAbierta = false;
+    const col = n => FB.collection(db, 'usuarios', uid, n);
+    const [ts, es] = await Promise.all([FB.getDocs(col('tareas')), FB.getDocs(col('eventos'))]);
+    const refs = [
+      ...ts.docs.map(d => FB.doc(db, 'usuarios', uid, 'tareas', d.id)),
+      ...es.docs.map(d => FB.doc(db, 'usuarios', uid, 'eventos', d.id))
+    ];
+    for (let i = 0; i < refs.length; i += 400) {
+      const b = FB.writeBatch(db);
+      refs.slice(i, i + 400).forEach(r => b.delete(r));
+      await b.commit();
+    }
+    await FB.deleteDoc(FB.doc(db, 'usuarios', uid));
+    ['contactos', 'avisos', 'registro', 'log', 'cola'].forEach(n => { try { localStorage.removeItem('zs3_' + uid + '_' + n); } catch (e) { /* nada */ } });
+    await borrarIngreso();
+  } catch (e) {
+    toast('No se pudo terminar de borrar: ' + String((e && e.code) || e));
+    setTimeout(() => location.reload(), 2500);
+  }
+}
+
+// Firebase pide haber entrado hace poco para borrar la cuenta. Si pasó
+// mucho, se confirma ahí mismo (contraseña o Google) y se reintenta.
+async function borrarIngreso() {
+  const u = auth.currentUser;
+  try {
+    await FB.deleteUser(u);
+    toast('Listo. Tu cuenta y tus datos se borraron.');
+    return;
+  } catch (e) {
+    if (!String((e && e.code) || e).includes('requires-recent-login')) throw e;
+  }
+  const google = (u.providerData || []).some(p => p && p.providerId === 'google.com');
+  try {
+    if (google) {
+      const ok = await dialogo({
+        titulo: 'Confirmá que sos vos',
+        texto: 'Tus datos ya se borraron. Para borrar también la cuenta, Google te pide confirmar.',
+        ok: 'Confirmar con Google', cancel: 'Ahora no'
+      });
+      if (!ok) throw { code: 'cancelado' };
+      await FB.reauthenticateWithPopup(u, new FB.GoogleAuthProvider());
+    } else {
+      const pass = await dialogo({
+        titulo: 'Confirmá que sos vos',
+        texto: 'Tus datos ya se borraron. Para borrar también la cuenta, escribí tu contraseña.',
+        campo: 'password', ok: 'Borrar la cuenta', cancel: 'Ahora no'
+      });
+      if (!pass) throw { code: 'cancelado' };
+      await FB.reauthenticateWithCredential(u, FB.EmailAuthProvider.credential(u.email, pass));
+    }
+    await FB.deleteUser(u);
+    toast('Listo. Tu cuenta y tus datos se borraron.');
+  } catch (e) {
+    const c = String((e && e.code) || e);
+    await dialogo({
+      titulo: 'La cuenta quedó sin borrar',
+      texto: (c.includes('cancelado') ? '' : msgError(e) + '\n\n') + 'Tus tareas y datos ya se borraron. Para borrar la cuenta, entrá de nuevo y tocá otra vez «Borrar mi cuenta» en el menú.',
+      ok: 'Entendido'
+    });
+    try { await FB.signOut(auth); } catch (e2) { /* nada */ }
+  }
+}
+
+/* ===================== tablero ===================== */
+
+function diaTexto() {
+  return capital(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' }).replace(/,/g, ''));
+}
 
 function taskHTML(t) {
   const done = t.estado === 'hecha';
-  const acts = t.acciones.map((a, i) => `
-    <button data-act="${t.id}" data-i="${i}"
-            class="rounded-full px-3.5 py-2 text-[13px] font-bold text-ink shadow-sm transition active:scale-95"
-            style="background:#F5C2A0">${accionLabel(a)}</button>`).join('');
-  const mas = !done
-    ? `<button data-mas="${t.id}" class="rounded-full border border-[#E6DFCD] px-3 py-2 text-[13px] text-muted transition active:scale-95">Más tarde</button>`
-    : '';
-  const hora = t.hora_fija !== null ? `<span class="text-muted">${fmt(t.hora_fija)} · </span>` : '';
-
+  const acts = (t.acciones || []).map((a, i) =>
+    `<button type="button" class="act" data-act="${t.id}" data-i="${i}">${accionLabel(a)}</button>`).join('');
+  const mas = !done ? `<button type="button" class="later-btn" data-mas="${t.id}">Más tarde</button>` : '';
+  const hora = t.hora_fija !== null ? `<span class="task-hora">${fmt(t.hora_fija)} · </span>` : '';
   return `
-    <div data-tid="${t.id}" class="task-card rounded-2xl bg-white/50 p-3.5 ${done ? 'is-done' : ''}">
-      <div class="flex items-start gap-3">
-        <button data-hecha="${t.id}" aria-label="Marcar como hecha"
-                class="relative mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition
-                       ${done ? 'border-ink/70 bg-ink/70' : 'border-ink/30'}">
-          <svg class="chk absolute inset-0 m-auto h-3.5 w-3.5 text-sand" viewBox="0 0 16 16" fill="none"
-               stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 8.5l3 3 7-7"></path>
-          </svg>
-        </button>
-        <p class="flex-1 text-[15px] leading-snug ${done ? 'line-through' : ''}">${hora}${esc(t.texto)}</p>
-        <button data-prio="${t.id}" aria-label="Prioritaria" class="px-1 text-lg leading-none ${t.prioritaria ? 'text-ink' : 'text-muted/50'}">★</button>
-        <button data-del="${t.id}" aria-label="Descartar" class="px-1 text-lg leading-none text-muted/70">×</button>
+    <div class="task${done ? ' done' : ''}" data-tid="${t.id}">
+      <div class="task-row">
+        <button type="button" class="check" data-hecha="${t.id}" aria-label="${done ? 'Marcar como pendiente' : 'Marcar como hecha'}">${CHK_SVG}</button>
+        <p class="task-text">${hora}${esc(t.texto)}</p>
+        <button type="button" class="iconx star${t.prioritaria ? ' on' : ''}" data-prio="${t.id}" aria-label="Prioritaria" aria-pressed="${t.prioritaria ? 'true' : 'false'}">★</button>
+        <button type="button" class="iconx" data-del="${t.id}" aria-label="Descartar">×</button>
       </div>
-      ${(acts || mas) ? `<div class="mt-3 flex flex-wrap gap-2 pl-9">${acts}${mas}</div>` : ''}
+      ${(acts || mas) ? `<div class="task-acts">${acts}${mas}</div>` : ''}
     </div>`;
 }
 
 function cardHTML(k, items, f, diaTxt, actual) {
   const m = META[k];
-  const ini = k === 'madrugada' ? f.madrugada.start : f[k].start;
-  const fin = franjaEnd(k, f);
-  const body = items.length
-    ? items.map(taskHTML).join('')
-    : `<p class="py-2 text-sm italic text-muted/80">Nada por ahora. Respirá.</p>`;
-  const badge = actual === k
-    ? `<span class="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-ink">ahora</span>`
-    : '';
+  const body = items.length ? items.map(taskHTML).join('') : '<p class="empty">Nada por ahora. Respirá.</p>';
   return `
-    <section data-card="${k}" class="soft-shadow rounded-[1.75rem] p-5" style="background:${m.color}">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="font-serif text-xl tracking-wide">${m.title}</h2>
-        ${badge}
+    <section class="card" data-card="${k}" style="background:${m.color}">
+      <div class="card-head">
+        <h2 class="card-title">${m.title}</h2>
+        ${actual === k ? '<span class="badge">ahora</span>' : ''}
       </div>
-      <p class="mb-3 text-xs text-muted">${esc(diaTxt)} · ${fmt(ini)} a ${fmt(fin)}</p>
-      <div class="space-y-3">${body}</div>
+      <p class="card-sub">${esc(diaTxt)} · ${fmt(franjaStart(k, f))} a ${fmt(franjaEnd(k, f))}</p>
+      <div class="tasks">${body}</div>
     </section>`;
 }
 
 function render() {
+  if (!appAbierta) return;
   const hoy = todayKey();
   const f = calc();
   const actual = franjaOfTime(nowMin(), f);
   const list = tasks.filter(t => t.fecha === hoy && t.estado !== 'descartada');
-  const diaTxt = capital(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' }).replace(/,/g, ''));
+  const diaTxt = diaTexto();
 
   const keys = ORDER.filter(k => {
     if (k === 'madrugada') return f.madrugada.activa || list.some(t => t.franja === 'madrugada');
@@ -1402,21 +2122,19 @@ function render() {
   const cards = keys.map(k => {
     const items = list
       .filter(t => resolveKey(t.franja, f) === k)
-      .sort((a, b) => (b.prioritaria - a.prioritaria) || ((a.hora_fija ?? 9999) - (b.hora_fija ?? 9999)));
+      .sort((a, b) => ((b.prioritaria ? 1 : 0) - (a.prioritaria ? 1 : 0)) || ((a.hora_fija ?? 9999) - (b.hora_fija ?? 9999)) || String(a.creada_en || '').localeCompare(String(b.creada_en || '')));
     return cardHTML(k, items, f, diaTxt, actual);
   }).join('');
 
   let extras = '';
-  if (!f.madrugada.activa) extras += `<button data-activar="madrugada" class="rounded-full border border-[#E6DFCD] bg-white/60 px-3.5 py-1.5 text-[12px] text-muted transition active:scale-95">+ Madrugada</button>`;
-  if (!f.mediodia.usable) extras += `<button data-activar="mediodia" class="rounded-full border border-[#E6DFCD] bg-white/60 px-3.5 py-1.5 text-[12px] text-muted transition active:scale-95">+ Mediodía</button>`;
-
-  const extrasHTML = extras ? `<div class="flex justify-center gap-2 pt-1">${extras}</div>` : '';
+  if (!f.madrugada.activa) extras += '<button type="button" class="chip" data-activar="madrugada">+ Madrugada</button>';
+  if (!f.mediodia.usable) extras += '<button type="button" class="chip" data-activar="mediodia">+ Mediodía</button>';
   const vacio = !list.length
-    ? `<button id="example" class="mx-auto block rounded-full border border-[#E6DFCD] bg-white/60 px-4 py-2 text-[13px] text-muted transition active:scale-95">Probá: "${esc(DEMO_PHRASES[0].slice(0, 42))}…"</button>`
+    ? `<button type="button" class="chip example" id="example">Probá: "${esc(DEMO_PHRASES[0].slice(0, 42))}…"</button>`
     : '';
 
   const board = $('#board');
-  board.innerHTML = cards + extrasHTML + vacio;
+  board.innerHTML = cards + (extras ? `<div class="extras">${extras}</div>` : '') + vacio;
   renderProx();
 
   if (pendingFx) {
@@ -1431,11 +2149,91 @@ function render() {
   }
 }
 
-/* ---------- Reloj ---------- */
+/* ---------- próximamente: tareas de otros días ---------- */
+function renderProx() {
+  const wrap = $('#prox');
+  const hoy = todayKey();
+  const manana = tomorrowKey();
+  const lim = dateKey(addDays(new Date(), PROX_DIAS));
+  const list = tasks
+    .filter(t => t.fecha > hoy && OPEN.includes(t.estado))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha) || ((a.hora_fija ?? 9999) - (b.hora_fija ?? 9999)));
+
+  if (!list.length) { wrap.classList.add('hide'); wrap.innerHTML = ''; return; }
+
+  const dia = k => k === manana ? 'Mañana' : capital(fechaCorta(k));
+  const linea = t => `
+    <li data-tid="${t.id}">
+      <span class="prox-dia">${esc(dia(t.fecha))}<br>${t.hora_fija !== null ? fmt(t.hora_fija) : esc(minus(META[t.franja].nombre))}</span>
+      <span class="prox-txt">${esc(t.texto)}</span>
+      <button type="button" class="iconx" data-prox-del="${t.id}" aria-label="Quitar">×</button>
+    </li>`;
+  const cerca = list.filter(t => t.fecha <= lim);
+  const lejos = list.filter(t => t.fecha > lim);
+  const primera = list[0];
+
+  wrap.classList.remove('hide');
+  wrap.innerHTML = `
+    <div class="prox">
+      <button type="button" id="prox-toggle" class="prox-toggle" aria-expanded="${proxOpen}">
+        <span style="min-width:0">
+          <span class="prox-title">Próximamente</span>
+          ${proxOpen ? '' : `<span class="prox-peek">${esc(dia(primera.fecha))}: ${esc(primera.texto)}</span>`}
+        </span>
+        <span class="prox-ver">${proxOpen ? 'ocultar' : 'ver'}</span>
+      </button>
+      ${proxOpen ? `
+        ${cerca.length ? `<ul class="prox-list">${cerca.map(linea).join('')}</ul>` : ''}
+        ${lejos.length ? `<p class="prox-label">MÁS ADELANTE</p><ul class="prox-list">${lejos.map(linea).join('')}</ul>` : ''}` : ''}
+    </div>`;
+}
+
+/* ---------- "¿Pudiste hacer estas?" ----------
+   Lo que quedó sin hacer ayer pasa a la mañana de hoy con una marca. La
+   marca vive en la tarea: si contestás en un teléfono, el otro ya no pregunta. */
+function pendientesDeAyer() {
+  const hoy = todayKey();
+  const viejos = registro.fecha === hoy && !registro.respondido ? (registro.pendientes_de_ayer || []) : [];
+  return tasks.filter(t => OPEN.includes(t.estado) && t.fecha === hoy && (t.arrastrada === hoy || viejos.includes(t.id)));
+}
+
+function renderPend() {
+  const wrap = $('#pend');
+  const list = appAbierta ? pendientesDeAyer() : [];
+  if (!list.length) { wrap.classList.add('hide'); wrap.innerHTML = ''; return; }
+  wrap.classList.remove('hide');
+  wrap.innerHTML = `
+    <div class="panel">
+      <p class="pend-title">¿Pudiste hacer estas?</p>
+      <p class="pend-sub">Lo que no hagas queda en la mañana de hoy.</p>
+      <div class="pend-list">
+        ${list.map(t => `
+          <div class="pend-item" data-tid="${t.id}">
+            <span>${esc(t.texto)}</span>
+            <button type="button" class="btn peach small" data-pend-ok="${t.id}">Hecha</button>
+            <button type="button" class="btn line small" data-pend-no="${t.id}">Descartar</button>
+          </div>`).join('')}
+      </div>
+      <button type="button" id="pend-close" class="btn ghost block mt12">Listo, así queda</button>
+    </div>`;
+}
+
+function cerrarPend() {
+  const list = pendientesDeAyer();
+  const marcadas = list.filter(t => t.arrastrada);
+  marcadas.forEach(t => { t.arrastrada = null; });
+  guardarVarias(marcadas);
+  registro.respondido = true;
+  saveJSON(key('registro'), registro);
+  logEvent('pendientes_ayer_cerrado', { quedaron: list.length });
+  renderPend();
+}
+
+/* ---------- reloj ---------- */
 function updateClock() {
   const d = new Date();
   $('#clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
-  $('#date').textContent = d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#date').textContent = capital(d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }));
   const f = calc();
   const k = franjaOfTime(nowMin(), f);
   $('#now-line').textContent = k
@@ -1443,28 +2241,31 @@ function updateClock() {
     : 'Tu día ya cerró. Lo pendiente pasa a mañana.';
 }
 
-/* ---------- "¿Para cuándo?" ---------- */
-function openLater(id) {
-  const t = tasks.find(x => x.id === id);
-  if (!t) return;
-  laterId = id;
-  $('#later-task').textContent = t.texto;
-  $('#later-opts').innerHTML = posponerOpciones(t).map(o => `
-    <button data-opt="${o.id}" class="flex w-full items-center justify-between gap-3 rounded-2xl bg-white/70 px-4 py-3 text-left transition active:scale-[.98]">
-      <span class="text-[15px] font-medium">${esc(o.label)}</span>
-      <span class="text-[12px] text-muted">${esc(o.sub || '')}</span>
-    </button>`).join('');
-  $('#later').classList.remove('hidden');
+/* ---------- avisos cortos ---------- */
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.remove('hide', 'toast-enter');
+  void el.offsetWidth;
+  el.classList.add('toast-enter');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.add('hide'), 3400);
 }
 
-function closeLater() {
-  $('#later').classList.add('hidden');
-  laterId = null;
+function updateButtons() {
+  const hasText = $('#input').value.trim().length > 0;
+  $('#send').classList.toggle('hide', !hasText);
+  $('#mic').classList.toggle('hide', hasText);
 }
 
-/* ==========================================================
-   AJUSTES: franjas, toggles y validación
-   ========================================================== */
+function setBusy(state) {
+  busy = state;
+  const input = $('#input');
+  input.disabled = state;
+  input.placeholder = state ? 'Ordenando tu día…' : 'Dicta o escribe tu día sin orden...';
+}
+
+/* ===================== menú de ajustes ===================== */
 
 function activarFranja(obj, k) {
   const fr = obj.franjas;
@@ -1472,9 +2273,7 @@ function activarFranja(obj, k) {
   logEvent('ajuste_franja', { franja: k, activa: fr[k].activa });
   if (k === 'mediodia' && fr.mediodia.activa) {
     const minFin = fr.manana.fin;
-    if (fr.mediodia.fin - minFin < MIN_MEDIODIA) {
-      fr.mediodia.fin = Math.min(1439, minFin + MIN_MEDIODIA);
-    }
+    if (fr.mediodia.fin - minFin < MIN_MEDIODIA) fr.mediodia.fin = Math.min(1439, minFin + MIN_MEDIODIA);
   }
 }
 
@@ -1486,9 +2285,7 @@ function validateAjustes(a) {
   if (f.tarde.end - f.tarde.start < 60) return 'Tarde necesita al menos 1 hora. Revisá su fin.';
   const durN = dur(f.noche.start, f.noche.end);
   const maxN = dur(f.noche.start, m.manana.inicio);
-  if (durN < 60 || durN > maxN) {
-    return 'Noche dura al menos 1 hora y tiene que terminar antes o justo cuando empieza Mañana.';
-  }
+  if (durN < 60 || durN > maxN) return 'Noche dura al menos 1 hora y tiene que terminar antes o justo cuando empieza Mañana.';
   return '';
 }
 
@@ -1496,23 +2293,77 @@ function openConfig() {
   draft = clone(aj);
   renderConfig();
   renderPushPanel();
+  renderCuenta();
+  renderInstalar();
+  renderDatos();
   $('#hf-min').textContent = aj.avisos.hora_fija_min;
-  $('#config').classList.remove('hidden');
+  $('#version').textContent = `ZERO STRESS ${APP_V} · ${modo === 'nube' ? 'con cuenta' : 'sin cuenta, en este teléfono'}`;
+  $('#config').classList.remove('hide');
 }
 
 function closeConfig() {
-  $('#config').classList.add('hidden');
+  $('#config').classList.add('hide');
   draft = null;
 }
 
+/* ---------- instalarla como app ----------
+   Chrome avisa cuando la página se puede instalar (beforeinstallprompt):
+   se guarda ese aviso para ofrecer un botón propio en el menú. */
+let pedidoInstalar = null;
+const instalada = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+function renderInstalar() {
+  const sec = $('#instalar-sec');
+  if (instalada()) { sec.classList.add('hide'); return; }
+  sec.classList.remove('hide');
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('#instalar-box').innerHTML = pedidoInstalar
+    ? `<p>Instalala y queda con su ícono, como cualquier app: abre más rápido y sin la barra del navegador.</p>
+       <button type="button" class="btn peach block mt12" id="bInstalar">Instalar ZERO STRESS</button>`
+    : `<p>Para tenerla con su ícono, como cualquier app:</p>
+       <p class="note mt8">${ios
+         ? 'En Safari: botón Compartir → <b>Agregar a inicio</b>.'
+         : 'En Chrome: menú <b>⋮</b> → <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.'}</p>`;
+}
+
+function renderCuenta() {
+  const b = $('#cuenta-box');
+  if (modo === 'nube') {
+    b.innerHTML = `
+      <p>Entraste como <b>${esc(yo.nombre || yo.email)}</b>${yo.nombre && yo.email ? `<br><span class="note">${esc(yo.email)}</span>` : ''}</p>
+      <p class="note mt8">Tus tareas y horarios se guardan en tu cuenta y aparecen en todos tus teléfonos.</p>
+      <button type="button" class="btn line mt12" data-cuenta="salir">Salir</button>`;
+  } else {
+    b.innerHTML = `
+      <p>Estás usando la app sin cuenta: todo queda guardado solo en este teléfono.</p>
+      ${FB_ON
+        ? '<button type="button" class="btn peach block mt12" data-cuenta="entrar">Crear cuenta o entrar</button><p class="note mt8">Con cuenta, tus tareas aparecen en todos tus teléfonos y no se pierden si cambiás de celular.</p>'
+        : '<p class="note mt8">Las cuentas todavía no están activadas en esta versión.</p>'}`;
+  }
+}
+
+function renderDatos() {
+  const b = $('#datos-box');
+  const uso = modo === 'nube'
+    ? `<p>Compartir cómo uso la app para mejorarla: <b>${consentimiento === true ? 'sí' : 'no'}</b></p>
+       <p class="note mt4">Las frases que escribís y qué botones tocás. Tus contactos nunca salen del teléfono.</p>
+       <button type="button" class="btn line mt8" data-datos="consentimiento">${consentimiento === true ? 'Dejar de compartir' : 'Compartir'}</button>`
+    : '<p class="note">Lo que usás queda guardado solo en tu teléfono. Copialo para compartirlo.</p>';
+  b.innerHTML = `
+    ${uso}
+    <div class="grid2 mt12">
+      <button type="button" class="btn line" data-datos="copiar">Copiar datos</button>
+      <button type="button" class="btn line" data-datos="borrar-log">Borrar datos de prueba</button>
+    </div>
+    <button type="button" class="btn line block mt8" data-datos="cero">Empezar de cero</button>
+    ${modo === 'nube' ? '<button type="button" class="btn ghost block mt8" data-datos="borrar-cuenta">Borrar mi cuenta</button>' : ''}`;
+}
+
 function fieldHTML(k, field, value, editable) {
-  const label = field === 'start' ? 'Inicio' : 'Fin';
-  const base = 'flex-1 rounded-xl px-3 py-2 text-left';
-  const inner = `<span class="block text-[11px] text-muted">${label}</span>
-                 <span class="block text-[17px] font-medium">${fmt(value)}</span>`;
+  const inner = `<small>${field === 'start' ? 'Inicio' : 'Fin'}</small><b>${fmt(value)}</b>`;
   return editable
-    ? `<button data-edit="${k}" data-field="${field}" class="${base} bg-white/60 transition active:scale-95">${inner}</button>`
-    : `<div class="${base} bg-white/30 opacity-70">${inner}</div>`;
+    ? `<button type="button" class="field" data-edit="${k}" data-field="${field}">${inner}</button>`
+    : `<div class="field off">${inner}</div>`;
 }
 
 function renderConfig() {
@@ -1521,24 +2372,17 @@ function renderConfig() {
 
   $('#config-body').innerHTML = ORDER.map(k => {
     const meta = META[k];
-    const ini = k === 'madrugada' ? f.madrugada.start : f[k].start;
-    const fin = franjaEnd(k, f);
-    let note = '';
-    let toggle = '';
-    let endEditable = true;
-
-    if (k === 'manana') note = 'Aquí empieza tu día.';
+    let note = '', toggle = '', endEditable = true;
+    if (k === 'manana') note = 'Acá empieza tu día.';
     if (k === 'madrugada') {
       const on = m.madrugada.activa;
       endEditable = false;
-      toggle = `<button data-toggle="madrugada" class="rounded-full border border-[#E6DFCD] bg-white/60 px-3 py-1.5 text-[12px] transition active:scale-95">${on ? 'Activa' : 'Oculta'}</button>`;
-      note = on
-        ? 'Aparece en el tablero y podés mandarle tareas.'
-        : 'Oculta. Solo aparece si una tarea tiene hora de madrugada.';
+      toggle = `<button type="button" class="chip" data-toggle="madrugada">${on ? 'Activa' : 'Oculta'}</button>`;
+      note = on ? 'Aparece en el tablero y podés mandarle tareas.' : 'Oculta. Solo aparece si una tarea tiene hora de madrugada.';
     }
     if (k === 'mediodia') {
       const on = m.mediodia.activa;
-      toggle = `<button data-toggle="mediodia" class="rounded-full border border-[#E6DFCD] bg-white/60 px-3 py-1.5 text-[12px] transition active:scale-95">${on ? 'Activa' : 'Oculta'}</button>`;
+      toggle = `<button type="button" class="chip" data-toggle="mediodia">${on ? 'Activa' : 'Oculta'}</button>`;
       endEditable = on;
       note = f.mediodia.usable
         ? 'Empieza cuando termina Mañana.'
@@ -1546,18 +2390,14 @@ function renderConfig() {
     }
     if (k === 'tarde') note = `Empieza cuando termina ${f.mediodia.usable ? 'Mediodía' : 'Mañana'}.`;
     if (k === 'noche') note = 'Puede pasar la medianoche. Por defecto termina a las 22:00.';
-
     return `
-      <div class="rounded-[1.25rem] p-4" style="background:${meta.color}">
-        <div class="flex items-center justify-between gap-2">
-          <p class="text-[15px] font-medium">${meta.title}</p>
-          ${toggle}
-        </div>
-        <p class="mt-1 text-[12px] leading-relaxed text-muted">${note}</p>
-        <div class="mt-3 flex items-center gap-2">
-          ${fieldHTML(k, 'start', ini, k === 'manana')}
-          <span class="text-muted">→</span>
-          ${fieldHTML(k, 'end', fin, endEditable)}
+      <div class="franja-cfg" style="background:${meta.color}">
+        <div class="franja-cfg-head"><p>${meta.title}</p>${toggle}</div>
+        <p class="note">${note}</p>
+        <div class="fields">
+          ${fieldHTML(k, 'start', franjaStart(k, f), k === 'manana')}
+          <span>→</span>
+          ${fieldHTML(k, 'end', franjaEnd(k, f), endEditable)}
         </div>
       </div>`;
   }).join('');
@@ -1565,12 +2405,67 @@ function renderConfig() {
   const err = validateAjustes(draft);
   const errEl = $('#config-error');
   errEl.textContent = err;
-  errEl.classList.toggle('hidden', !err);
-
+  errEl.classList.toggle('hide', !err);
   $('#toggle-sonido').textContent = draft.avisos.sonido ? 'Sonido: activado' : 'Sonido: silencio';
   $('#toggle-planif').textContent = draft.planificacion.noche_a_manana ? 'Activado' : 'Desactivado';
 }
 
+async function copiarTexto(txt, okMsg) {
+  try { await navigator.clipboard.writeText(txt); toast(okMsg); }
+  catch (e) { await dialogo({ titulo: 'Copiá este texto', texto: 'Mantené apretado el texto de abajo para copiarlo.', campo: 'copiar', valor: txt, ok: 'Listo' }); }
+}
+
+async function empezarDeCero() {
+  const ok = await dialogo({
+    titulo: 'Empezar de cero',
+    texto: 'Se borran todas tus tareas. Los horarios y el canal de avisos se mantienen.',
+    ok: 'Borrar tareas', cancel: 'Cancelar'
+  });
+  if (!ok) return;
+  // Primero se cancelan los avisos que ya estaban programados.
+  const ahora = nowSec();
+  for (const t of tasks) if (t.push && t.push.at > ahora) { try { await ntfyCancel(t.id); } catch (e) { /* sin conexión */ } }
+  const ids = tasks.map(t => t.id);
+  tasks = [];
+  if (modo === 'nube') borrarTareasNube(ids); else persistLocal();
+  registro = { fecha: todayKey(), pendientes_de_ayer: [], respondido: true };
+  saveJSON(key('registro'), registro);
+  avisosHechos = [];
+  saveJSON(key('avisos'), avisosHechos);
+  logEvent('empezar_de_cero', { cantidad: ids.length });
+  closeConfig();
+  render();
+  renderPend();
+  toast('Listo, empezás de cero.');
+}
+
+async function borrarDatosPrueba() {
+  const ok = await dialogo({
+    titulo: 'Borrar datos de prueba',
+    texto: modo === 'nube'
+      ? 'Se borra el registro de uso de este teléfono y el que se guardó en tu cuenta. Tus tareas no se tocan.'
+      : 'Se borra el registro de uso guardado en este teléfono. Tus tareas no se tocan.',
+    ok: 'Borrar', cancel: 'Cancelar'
+  });
+  if (!ok) return;
+  saveJSON(key('log'), []);
+  if (modo === 'nube') {
+    cola = [];
+    saveJSON(key('cola'), cola);
+    try {
+      const es = await FB.getDocs(FB.collection(db, 'usuarios', uidActual, 'eventos'));
+      const refs = es.docs.map(d => FB.doc(db, 'usuarios', uidActual, 'eventos', d.id));
+      for (let i = 0; i < refs.length; i += 400) {
+        const b = FB.writeBatch(db);
+        refs.slice(i, i + 400).forEach(r => b.delete(r));
+        await b.commit();
+      }
+    } catch (e) { errorNube('borrar_eventos', e); }
+  }
+  toast('Datos de prueba borrados.');
+}
+
+/* ===================== selector de hora tipo rueda ===================== */
 function openPicker(k, field) {
   const prop = field === 'start' ? 'inicio' : 'fin';
   pickerTarget = { k, prop };
@@ -1578,13 +2473,12 @@ function openPicker(k, field) {
   const h = Math.floor(cur / 60) % 24;
   const m = (Math.round((cur % 60) / 5) * 5) % 60;
   pickerVal = { h, m };
-
   $('#picker-title').textContent = `${META[k].title} · ${field === 'start' ? 'Inicio' : 'Fin'}`;
   const wrap = $('#wheel-wrap');
   wrap.innerHTML = '<div class="wheel-hl"></div>';
   wrap.appendChild(buildWheel(HOURS, h, v => { pickerVal.h = v; }));
   wrap.appendChild(buildWheel(MINUTES, MINUTES.indexOf(m), v => { pickerVal.m = v; }));
-  $('#picker').classList.remove('hidden');
+  $('#picker').classList.remove('hide');
 }
 
 function buildWheel(values, selIdx, onChange) {
@@ -1609,43 +2503,80 @@ function buildWheel(values, selIdx, onChange) {
 }
 
 function closePicker() {
-  $('#picker').classList.add('hidden');
+  $('#picker').classList.add('hide');
   pickerTarget = null;
 }
 
-/* ---------- Toast ---------- */
-function toast(msg) {
-  const el = $('#toast');
-  el.textContent = msg;
-  el.classList.remove('hidden', 'toast-enter');
-  void el.offsetWidth;
-  el.classList.add('toast-enter');
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.add('hidden'), 3400);
+/* ===================== "¿para cuándo?" ===================== */
+function openLater(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  laterId = id;
+  $('#later-task').textContent = t.texto;
+  $('#later-opts').innerHTML = posponerOpciones(t).map(o =>
+    `<button type="button" class="opt" data-opt="${o.id}"><b>${esc(o.label)}</b><span>${esc(o.sub || '')}</span></button>`).join('');
+  $('#later').classList.remove('hide');
 }
 
-function updateButtons() {
-  const hasText = $('#input').value.trim().length > 0;
-  $('#send').classList.toggle('hidden', !hasText);
-  $('#send').classList.toggle('grid', hasText);
-  $('#mic').classList.toggle('hidden', hasText);
+function closeLater() {
+  $('#later').classList.add('hide');
+  laterId = null;
 }
 
-function setBusy(state) {
-  busy = state;
-  const input = $('#input');
-  input.disabled = state;
-  input.placeholder = state ? 'Ordenando tu día…' : 'Dicta o escribe tu día sin orden...';
+/* ===================== ventanita propia =====================
+   Reemplaza a confirm() y prompt() del navegador, que en el celular se
+   ven feos y frenan la app. Si se piden dos a la vez, se muestran en fila. */
+let dlgCadena = Promise.resolve();
+
+function dialogo(o) {
+  const p = dlgCadena.then(() => abrirDialogo(o));
+  dlgCadena = p.catch(() => {});
+  return p;
 }
 
-/* ==========================================================
-   FLUJO PRINCIPAL
-   ========================================================== */
+function abrirDialogo({ titulo, texto = '', campo = '', valor = '', ok = 'Aceptar', cancel = '' }) {
+  return new Promise(resolve => {
+    const box = $('#dlg'), inp = $('#dlg-input'), bOk = $('#dlg-ok'), bNo = $('#dlg-cancel');
+    $('#dlg-title').textContent = titulo;
+    $('#dlg-text').textContent = texto;
+    $('#dlg-text').classList.toggle('hide', !texto);
+    inp.classList.toggle('hide', !campo);
+    inp.value = valor || '';
+    inp.type = campo === 'tel' ? 'tel' : campo === 'password' ? 'password' : 'text';
+    inp.autocomplete = campo === 'password' ? 'current-password' : 'off';
+    inp.inputMode = campo === 'tel' ? 'tel' : 'text';
+    inp.readOnly = campo === 'copiar';
+    bOk.textContent = ok;
+    bNo.textContent = cancel;
+    bNo.classList.toggle('hide', !cancel);
+    box.classList.remove('hide');
+    if (campo) setTimeout(() => { inp.focus(); if (campo === 'copiar') inp.select(); }, 50);
+
+    const fin = v => {
+      box.classList.add('hide');
+      bOk.onclick = bNo.onclick = inp.onkeydown = box.querySelector('.sheet-bg').onclick = null;
+      resolve(v);
+    };
+    const aceptar = () => {
+      if (campo && campo !== 'copiar') {
+        const v = inp.value.trim();
+        if (!v) { inp.focus(); return; }
+        fin(v);
+      } else fin(true);
+    };
+    const cancelar = () => fin(campo && campo !== 'copiar' ? null : false);
+    bOk.onclick = aceptar;
+    bNo.onclick = cancelar;
+    inp.onkeydown = e => { if (e.key === 'Enter') aceptar(); };
+    box.querySelector('.sheet-bg').onclick = () => { if (cancel) cancelar(); };
+  });
+}
+
+/* ===================== flujo principal ===================== */
 
 async function submitText(raw) {
   const text = (raw || '').trim();
   if (!text || busy) return;
-
   $('#input').value = '';
   updateButtons();
   setBusy(true);
@@ -1662,33 +2593,27 @@ async function submitText(raw) {
     resultado: created.map(t => ({ texto: t.texto, fecha: t.fecha, franja: t.franja, hora: t.hora_fija !== null ? fmt(t.hora_fija) : null }))
   });
 
-  if (!created.length) {
-    toast('No encontré nada que hacer. Probá de nuevo cuando quieras.');
-    return;
-  }
+  if (!created.length) { toast('No encontré nada que hacer. Probá de nuevo cuando quieras.'); return; }
 
-  tasks.push(...created);
-  persistTareas();
+  agregarTareas(created);
   render();
   queueSync();
 
   const hoy = todayKey();
   const hoyList = created.filter(t => t.fecha === hoy);
   const otras = created.filter(t => t.fecha !== hoy);
-
   if (!hoyList.length) {
     const fechas = [...new Set(otras.map(t => t.fecha))];
     toast(fechas.length === 1 ? `Listo, lo guardé para ${cuando(fechas[0])}.` : 'Listo, lo guardé en Próximamente.');
     return;
   }
-
   const f = calc();
   const usados = [...new Set(hoyList.map(t => META[resolveKey(t.franja, f)].nombre.toLowerCase()))];
-  const readable = usados.length > 1 ? usados.slice(0, -1).join(', ') + ' y ' + usados.slice(-1) : usados[0];
-  toast(`Listo, lo acomodé en ${readable}.` + (otras.length ? ' Lo demás quedó en Próximamente.' : ''));
+  const legible = usados.length > 1 ? usados.slice(0, -1).join(', ') + ' y ' + usados.slice(-1) : usados[0];
+  toast(`Listo, lo acomodé en ${legible}.` + (otras.length ? ' Lo demás quedó en Próximamente.' : ''));
 }
 
-/* ---------- Dictado por voz ---------- */
+/* ---------- dictado por voz ---------- */
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 function startPulse() { listening = true; $('#mic').classList.add('listening'); }
@@ -1696,14 +2621,13 @@ function stopPulse() { listening = false; $('#mic').classList.remove('listening'
 
 function startDictation() {
   if (busy || listening) return;
-
   if (SpeechRec) {
     try {
       const rec = new SpeechRec();
       rec.lang = 'es-AR';
       rec.interimResults = false;
       rec.maxAlternatives = 1;
-      rec.onresult = (e) => { stopPulse(); submitText(e.results[0][0].transcript); };
+      rec.onresult = e => { stopPulse(); submitText(e.results[0][0].transcript); };
       rec.onerror = () => { stopPulse(); toast('No pude escucharte. Probá escribiendo.'); };
       rec.onend = stopPulse;
       startPulse();
@@ -1711,7 +2635,7 @@ function startDictation() {
       return;
     } catch (e) { stopPulse(); }
   }
-
+  // Sin dictado en este navegador: se muestra una frase de ejemplo.
   startPulse();
   const phrase = DEMO_PHRASES[demoIndex++ % DEMO_PHRASES.length];
   const input = $('#input');
@@ -1729,17 +2653,16 @@ function startDictation() {
   }, 32);
 }
 
-/* ---------- Pulso cada 15 segundos ---------- */
+/* ---------- pulso cada 15 segundos ---------- */
 function tick() {
+  if (!appAbierta) return;
   updateClock();
   let needRender = false;
-
   if (registro.fecha !== todayKey()) {
     rollover();
     renderPend();
     needRender = true;
   }
-
   const f = calc();
   const actual = franjaOfTime(nowMin(), f);
   if (actual && lastPeriod && actual !== lastPeriod) {
@@ -1751,42 +2674,56 @@ function tick() {
     needRender = true;
   }
   if (actual) lastPeriod = actual;
-
   if (advanceStale()) needRender = true;
   if (needRender) render();
   checkAvisos();
 }
 
-/* ---------- Eventos ---------- */
-$('#form').addEventListener('submit', (e) => { e.preventDefault(); submitText($('#input').value); });
+/* ---------- abrir la app (con o sin cuenta) ---------- */
+function abrirApp() {
+  appAbierta = true;
+  mostrar('app');
+  updateClock();
+  rollover();
+  lastPeriod = franjaOfTime(nowMin());
+  glowKey = lastPeriod;
+  advanceStale();
+  render();
+  renderPend();
+  updateButtons();
+  procesarHash();
+  checkAvisos();
+  queueSync();
+  logEvent('apertura', { modo, v: APP_V });
+}
+
+/* ===================== eventos ===================== */
+$('#form').addEventListener('submit', e => { e.preventDefault(); submitText($('#input').value); });
 $('#input').addEventListener('input', updateButtons);
 $('#mic').addEventListener('click', startDictation);
 
-// Registro de cada toque en un botón
-document.addEventListener('click', (e) => {
+// Registro de cada toque en un botón (para entender cómo se usa la app)
+document.addEventListener('click', e => {
   const el = e.target.closest('button');
-  if (!el) return;
+  if (!el || !appAbierta) return;
   const name = el.id || Object.keys(el.dataset)[0] || el.textContent.trim().slice(0, 30);
   logEvent('toque', { elemento: name });
 }, true);
 
-window.addEventListener('error', (e) => logEvent('error', { msg: e.message, linea: e.lineno }));
-window.addEventListener('hashchange', handleHash);
+window.addEventListener('error', e => logEvent('error', { msg: e.message, linea: e.lineno }));
+window.addEventListener('hashchange', leerHash);
 
-$('#prox').addEventListener('click', (e) => {
-  if (e.target.closest('[data-prox-del]')) {
-    const id = e.target.closest('[data-prox-del]').dataset.proxDel;
-    const t = tasks.find(x => x.id === id);
+$('#prox').addEventListener('click', e => {
+  const del = e.target.closest('[data-prox-del]');
+  if (del) {
+    const t = tasks.find(x => x.id === del.dataset.proxDel);
     if (t) { descartar(t); renderProx(); queueSync(); toast('Listo, la quité.'); }
     return;
   }
-  if (e.target.closest('#prox-toggle')) {
-    proxOpen = !proxOpen;
-    renderProx();
-  }
+  if (e.target.closest('#prox-toggle')) { proxOpen = !proxOpen; renderProx(); }
 });
 
-$('#board').addEventListener('click', (e) => {
+$('#board').addEventListener('click', e => {
   const hecha = e.target.closest('[data-hecha]');
   if (hecha) {
     const t = tasks.find(x => x.id === hecha.dataset.hecha);
@@ -1797,7 +2734,6 @@ $('#board').addEventListener('click', (e) => {
     queueSync();
     return;
   }
-
   const prio = e.target.closest('[data-prio]');
   if (prio) {
     const id = prio.dataset.prio;
@@ -1806,13 +2742,12 @@ $('#board').addEventListener('click', (e) => {
       if (!t) return;
       t.prioritaria = !t.prioritaria;
       logEvent('accion_tarea', { accion: 'prioritaria', valor: t.prioritaria });
-      persistTareas();
+      guardarTarea(t);
       setPending(id, 'anim-rise');
       render();
     });
     return;
   }
-
   const del = e.target.closest('[data-del]');
   if (del) {
     const id = del.dataset.del;
@@ -1824,39 +2759,33 @@ $('#board').addEventListener('click', (e) => {
     });
     return;
   }
-
   const mas = e.target.closest('[data-mas]');
   if (mas) { openLater(mas.dataset.mas); return; }
-
   const act = e.target.closest('[data-act]');
   if (act) {
     const t = tasks.find(x => x.id === act.dataset.act);
-    if (t) runAccion(t.acciones[Number(act.dataset.i)]);
+    if (t) runAccion((t.acciones || [])[Number(act.dataset.i)]);
     return;
   }
-
   const activar = e.target.closest('[data-activar]');
   if (activar) {
     activarFranja(aj, activar.dataset.activar);
-    persistAjustes();
+    guardarAjustes();
     render();
     queueSync();
     return;
   }
-
-  const example = e.target.closest('#example');
-  if (example) {
+  if (e.target.closest('#example')) {
     $('#input').value = DEMO_PHRASES[0];
     updateButtons();
     $('#input').focus();
   }
 });
 
-$('#later-opts').addEventListener('click', (e) => {
+$('#later-opts').addEventListener('click', e => {
   const b = e.target.closest('[data-opt]');
   if (!b || !laterId) return;
-  const id = laterId;
-  const opt = b.dataset.opt;
+  const id = laterId, opt = b.dataset.opt;
   closeLater();
   animThen(`[data-tid="${id}"]`, 'anim-out-down', () => {
     const t = tasks.find(x => x.id === id);
@@ -1871,13 +2800,13 @@ $('#later-opts').addEventListener('click', (e) => {
 $('#later-cancel').addEventListener('click', closeLater);
 $('#later-bg').addEventListener('click', closeLater);
 
-$('#pend').addEventListener('click', (e) => {
+$('#pend').addEventListener('click', e => {
   const ok = e.target.closest('[data-pend-ok]');
   if (ok) {
     const id = ok.dataset.pendOk;
     animThen(`#pend [data-tid="${id}"]`, 'anim-out-shrink', () => {
       const t = tasks.find(x => x.id === id);
-      if (t) { t.estado = 'hecha'; logEvent('accion_tarea', { accion: 'hecha_pendiente_ayer' }); persistTareas(); }
+      if (t) { t.estado = 'hecha'; logEvent('accion_tarea', { accion: 'hecha_pendiente_ayer' }); guardarTarea(t); }
       render();
       renderPend();
       queueSync();
@@ -1896,11 +2825,7 @@ $('#pend').addEventListener('click', (e) => {
     });
     return;
   }
-  if (e.target.closest('#pend-close')) {
-    registro.respondido = true;
-    saveJSON(KEYS.registro, registro);
-    renderPend();
-  }
+  if (e.target.closest('#pend-close')) cerrarPend();
 });
 
 $('#aviso-ok').addEventListener('click', () => {
@@ -1908,7 +2833,7 @@ $('#aviso-ok').addEventListener('click', () => {
   const id = avisoActivo.id;
   animThen(`[data-tid="${id}"]`, 'anim-check', () => {
     const t = tasks.find(x => x.id === id);
-    if (t) { t.estado = 'hecha'; logEvent('accion_tarea', { accion: 'hecha_desde_aviso' }); persistTareas(); }
+    if (t) { t.estado = 'hecha'; logEvent('accion_tarea', { accion: 'hecha_desde_aviso' }); guardarTarea(t); }
     cerrarAviso();
     setPending(id, 'anim-check');
     render();
@@ -1930,25 +2855,19 @@ $('#aviso-later').addEventListener('click', () => {
   });
 });
 
+/* ---------- menú ---------- */
 $('#open-config').addEventListener('click', openConfig);
 $('#config-close').addEventListener('click', closeConfig);
 $('#config-bg').addEventListener('click', closeConfig);
 
-$('#config-body').addEventListener('click', (e) => {
+$('#config-body').addEventListener('click', e => {
   const edit = e.target.closest('[data-edit]');
   if (edit) { openPicker(edit.dataset.edit, edit.dataset.field); return; }
   const tog = e.target.closest('[data-toggle]');
-  if (tog) {
-    activarFranja(draft, tog.dataset.toggle);
-    renderConfig();
-  }
+  if (tog) { activarFranja(draft, tog.dataset.toggle); renderConfig(); }
 });
 
-$('#toggle-sonido').addEventListener('click', () => {
-  draft.avisos.sonido = !draft.avisos.sonido;
-  renderConfig();
-});
-
+$('#toggle-sonido').addEventListener('click', () => { draft.avisos.sonido = !draft.avisos.sonido; renderConfig(); });
 $('#toggle-planif').addEventListener('click', () => {
   draft.planificacion.noche_a_manana = !draft.planificacion.noche_a_manana;
   logEvent('ajuste_planificacion', { valor: draft.planificacion.noche_a_manana });
@@ -1963,12 +2882,11 @@ $('#config-reset').addEventListener('click', () => {
 });
 
 $('#config-save').addEventListener('click', () => {
-  const err = validateAjustes(draft);
-  if (err) { renderConfig(); return; }
+  if (validateAjustes(draft)) { renderConfig(); return; }
   const push = aj.push;
   aj = clone(draft);
   aj.push = push;
-  persistAjustes();
+  guardarAjustes();
   logEvent('ajustes_guardados', { franjas: aj.franjas, avisos: aj.avisos, planificacion: aj.planificacion });
   closeConfig();
   render();
@@ -1980,14 +2898,7 @@ $('#config-save').addEventListener('click', () => {
 $('#push-toggle').addEventListener('click', pushToggle);
 $('#push-test').addEventListener('click', () => pushTest(0));
 $('#push-test-1m').addEventListener('click', () => pushTest(60));
-$('#push-copy').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(aj.push.topic);
-    toast('Canal copiado. Pegalo en ntfy.');
-  } catch (e) {
-    window.prompt('Copiá tu canal:', aj.push.topic);
-  }
-});
+$('#push-copy').addEventListener('click', () => copiarTexto(aj.push.topic, 'Canal copiado. Pegalo en ntfy.'));
 
 $('#picker-ok').addEventListener('click', () => {
   if (!pickerTarget) return;
@@ -1998,60 +2909,120 @@ $('#picker-ok').addEventListener('click', () => {
 $('#picker-cancel').addEventListener('click', closePicker);
 $('#picker-bg').addEventListener('click', closePicker);
 
-$('#log-export').addEventListener('click', async () => {
-  const txt = JSON.stringify(loadJSON(KEYS.log, []), null, 2);
-  try {
-    await navigator.clipboard.writeText(txt);
-    toast('Datos copiados. Pegalos en el chat.');
-  } catch (e) {
-    window.prompt('Copiá este texto:', txt);
+$('#cuenta-box').addEventListener('click', e => {
+  const b = e.target.closest('[data-cuenta]');
+  if (!b) return;
+  if (b.dataset.cuenta === 'salir') salir();
+  if (b.dataset.cuenta === 'entrar') irAIngresar();
+});
+
+$('#datos-box').addEventListener('click', e => {
+  const b = e.target.closest('[data-datos]');
+  if (!b) return;
+  const q = b.dataset.datos;
+  if (q === 'consentimiento') {
+    const v = consentimiento !== true;
+    if (!v) { cola = []; saveJSON(key('cola'), cola); }
+    escribirConsentimiento(v);
+    logEvent('consentimiento', { valor: v });
+    renderDatos();
+    toast(v ? 'Gracias. Nos ayuda a mejorar la app.' : 'Listo, dejamos de guardar esos datos.');
   }
+  if (q === 'copiar') copiarTexto(JSON.stringify(loadJSON(key('log'), []), null, 2), 'Datos copiados.');
+  if (q === 'borrar-log') borrarDatosPrueba();
+  if (q === 'cero') empezarDeCero();
+  if (q === 'borrar-cuenta') borrarCuenta();
 });
 
-$('#log-clear').addEventListener('click', () => {
-  if (!window.confirm('¿Borrar todos los datos de prueba?')) return;
-  saveJSON(KEYS.log, []);
-  toast('Datos de prueba borrados.');
+window.addEventListener('beforeinstallprompt', e => {
+  pedidoInstalar = e;
+  if (!$('#config').classList.contains('hide')) renderInstalar();
 });
-
-$('#reset-tasks').addEventListener('click', () => {
-  if (!window.confirm('¿Borrar todas las tareas y empezar de cero? Los horarios y el canal de avisos se mantienen.')) return;
-  tasks = [];
-  persistTareas();
-  registro = { fecha: todayKey(), pendientes_de_ayer: [], respondido: true };
-  saveJSON(KEYS.registro, registro);
-  avisosHechos = [];
-  saveJSON(KEYS.avisos, avisosHechos);
-  logEvent('empezar_de_cero');
-  closeConfig();
-  render();
-  renderPend();
-  queueSync();
-  toast('Listo, empezás de cero.');
+window.addEventListener('appinstalled', () => {
+  pedidoInstalar = null;
+  logEvent('instalada', {});
+  if (!$('#config').classList.contains('hide')) renderInstalar();
+  toast('Listo, ZERO STRESS quedó instalada.');
+});
+$('#instalar-box').addEventListener('click', async e => {
+  if (!e.target.closest('#bInstalar') || !pedidoInstalar) return;
+  const p = pedidoInstalar;
+  pedidoInstalar = null;
+  try {
+    await p.prompt();
+    const r = await p.userChoice;
+    logEvent('instalar', { resultado: r && r.outcome });
+  } catch (err) { /* el navegador no dejó: quedan las instrucciones */ }
+  renderInstalar();
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) {
-    tick();
-    render();
-    renderPend();
-    queueSync();
-  }
+  if (document.hidden) { if (modo === 'nube') enviarEventos(); return; }
+  if (!appAbierta) return;
+  tick();
+  render();
+  renderPend();
+  queueSync();
 });
 
-/* ---------- Inicio ---------- */
-updateClock();
-rollover();
-lastPeriod = franjaOfTime(nowMin());
-glowKey = lastPeriod;
-advanceStale();
-render();
-renderPend();
-handleHash();
-updateButtons();
-checkAvisos();
-queueSync();
+function estadoRed() { $('#offline').classList.toggle('hide', navigator.onLine !== false); }
+window.addEventListener('online', () => { estadoRed(); queueSync(); });
+window.addEventListener('offline', estadoRed);
+
+/* ===================== arranque ===================== */
+function botonesArranque(txt, botones) {
+  $('#bootTxt').textContent = txt;
+  let z = $('#bootBtns');
+  if (!z) { z = document.createElement('div'); z.id = 'bootBtns'; z.className = 'boot-btns'; $('#boot').appendChild(z); }
+  z.innerHTML = botones.map((b, i) => `<button type="button" class="btn line" data-b="${i}">${esc(b.txt)}</button>`).join('');
+  z.querySelectorAll('[data-b]').forEach(el => { el.onclick = botones[Number(el.dataset.b)].fn; });
+  z.classList.remove('hide');
+}
+
+async function arranque() {
+  estadoRed();
+  leerHash();
+  if (!FB_ON) { entrarLocal(); return; }
+  if (fbFallo || !auth) {
+    botonesArranque('No pude conectar con tu cuenta. Revisá la señal.', [
+      { txt: 'Reintentar', fn: () => location.reload() },
+      { txt: 'Usar sin cuenta', fn: usarSinCuenta }
+    ]);
+    return;
+  }
+  let errRedirect = '';
+  try { await FB.getRedirectResult(auth); } catch (e) { errRedirect = msgError(e); }
+  FB.onAuthStateChanged(auth, u => {
+    if (u) { entrarNube(u); return; }
+    cortar();
+    appAbierta = false;
+    let local = false;
+    try { local = localStorage.getItem('zs3_modo') === 'local'; } catch (e) { /* nada */ }
+    if (local) { entrarLocal(); return; }
+    authVista = 'login';
+    pintarAuth();
+    if (errRedirect) { authErr(errRedirect); errRedirect = ''; }
+  });
+}
+
+// Instalable: el service worker guarda la app para abrirla sin señal.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(e => console.error('sw', e));
+}
+
+// Solo para las pruebas automáticas (dominio .test): nunca en el celular.
+if (location.hostname.endsWith('.test')) {
+  window.__zs = {
+    get tasks() { return tasks; }, get aj() { return aj; }, get modo() { return modo; },
+    get consentimiento() { return consentimiento; }, get cola() { return cola; }, get registro() { return registro; },
+    get appAbierta() { return appAbierta; },
+    parseInput, syncPush, tick, render, enviarEventos, rollover
+  };
+}
+
+arranque();
 setInterval(tick, 15000);
+
 </script>
 </body>
 </html>
