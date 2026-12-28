@@ -4,9 +4,11 @@
 # de prueba llega. Deja capturas y registros en prueba/.
 set -x
 mkdir -p prueba
-PAQ=com.zeroostress.app
+# VARIANTE=prueba prueba "Zeroo Prueba" (otro paquete, abre el link de prueba)
+if [ "$VARIANTE" = "prueba" ]; then PAQ=com.zeroostress.prueba; APK=salida/zeroo-prueba.apk; else PAQ=com.zeroostress.app; APK=salida/zeroo-stress.apk; fi
+export VARIANTE
 adb wait-for-device
-adb install -r -g salida/zeroo-stress.apk
+adb install -r -g "$APK"
 adb shell am start -W -n $PAQ/.MainActivity
 # Esperar a que la app esté andando (si el emulador la cierra mientras termina de arrancar, se abre de nuevo)
 PID=""

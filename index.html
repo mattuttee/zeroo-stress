@@ -16,7 +16,7 @@ addEventListener('error', function (e) {
 });
 /* Movimientos: si la persona los apagó, ni el logo se mueve al abrir. Y se
    anota cuándo terminó el logo, para no cortarlo a la mitad. */
-try { if (localStorage.getItem('zs_mov') === '0') document.documentElement.classList.add('quieto'); if (localStorage.getItem('zs_mover') === '1') document.documentElement.classList.add('mover-igual'); } catch (e) {}
+try { var P = /\/prueba\//.test(location.pathname) ? 'zsp' : 'zs'; if (localStorage.getItem(P + '_mov') === '0') document.documentElement.classList.add('quieto'); if (localStorage.getItem(P + '_mover') === '1') document.documentElement.classList.add('mover-igual'); if (P === 'zsp') { document.documentElement.classList.add('canal-prueba'); document.title = 'Zeroo Prueba'; } } catch (e) {}
 document.addEventListener('animationend', function (e) { if (e.animationName === 'ojo') window.__zsOjoFin = true; }, true);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -106,6 +106,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .auth-logo { display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-size: 22px; line-height: 1.1; font-weight: 600; }
 .auth-logo svg { width: 44px; height: 44px; }
 .auth-sub { margin-top: 16px; font-family: var(--serif); font-size: 32px; line-height: 1.1; font-weight: 600; }
+.auth-prueba { display: none; margin-top: 14px; border-radius: 16px; background: #FFF3D6; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+.canal-prueba .auth-prueba { display: block; }
 #authBody { margin-top: 22px; }
 #authBody h2 { font-size: 18px; margin-bottom: 12px; }
 .lbl { display: block; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
@@ -144,6 +146,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .head { padding: max(2rem, env(safe-area-inset-top)) 24px 12px; }
 .head-top { display: flex; align-items: center; justify-content: space-between; }
 .head-izq { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* Canal de prueba: un cartel para no confundirla nunca con la de todos */
+.canal { display: none; flex: none; border-radius: 999px; background: var(--accion); color: var(--ink); font-family: var(--sans); font-size: 11px; line-height: 1.4; font-weight: 800; letter-spacing: .08em; padding: 3px 9px; }
+.canal-prueba .canal { display: inline-flex; }
 .wm { font-family: var(--serif); font-size: 19px; line-height: 1.1; font-weight: 600; }
 .oo { color: var(--marca); }
 .iconbtn {
@@ -493,8 +498,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     <div class="auth-logo">
       <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="#5E57C9"/><circle class="ojo" cx="41" cy="58" r="12" pathLength="100" transform="rotate(-90 41 58)" fill="none" stroke="#FFF8EC" stroke-width="9.5" stroke-linecap="round"/><circle class="ojo" cx="87" cy="58" r="12" pathLength="100" transform="rotate(-90 87 58)" fill="none" stroke="#FFF8EC" stroke-width="9.5" stroke-linecap="round"/></svg>
       <span>Zer<span class="oo">oo</span> Stress</span>
+      <span class="canal" aria-label="Canal de prueba">PRUEBA</span>
     </div>
     <p class="auth-sub">Respirá. Ya está anotado.</p>
+    <p class="auth-prueba">Esta es la versión de prueba. Con tu cuenta de siempre vas a ver y cambiar tus tareas de verdad: para probar tranquilo, entrá con otro mail o tocá "Probar sin cuenta", abajo de todo.</p>
     <div id="authBody"></div>
     <p class="auth-err hide" id="authErr" role="alert"></p>
     <p class="auth-foot">Tus teléfonos de contacto nunca salen de tu celular.</p>
@@ -510,6 +517,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
       <div class="head-izq">
         <button id="personaje" class="personaje" type="button" aria-label="Personaje de Zeroo Stress"></button>
         <p class="wm">Zer<span class="oo">oo</span> Stress</p>
+        <span class="canal" aria-label="Canal de prueba">PRUEBA</span>
       </div>
       <button id="open-config" class="iconbtn" type="button" aria-label="Abrir menú">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
@@ -709,7 +717,16 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ===================== Zeroo Stress · núcleo =====================
    La app vive en src/. build.py junta los archivos en public/index.html,
    que es lo que se publica. Ese archivo no se edita a mano. */
-const APP_V = '1.5.0-prueba';
+const APP_V = '1.6.0';
+
+/* ---------- canal ----------
+   La misma app se publica dos veces: la de todos (el link de siempre) y la de
+   prueba (…/prueba/), donde van primero los cambios. Se distingue por la
+   dirección, así que pasar la prueba a todos es copiar el mismo archivo.
+   La de prueba tiene sus datos y su sesión aparte (en el navegador comparten
+   lugar), un cartel PRUEBA y sus eventos marcados. */
+const CANAL = /\/prueba\//.test(location.pathname) ? 'prueba' : '';
+const PFX = CANAL ? 'zsp' : 'zs';
 
 /* ---------- Firebase ----------
    Se copia de Firebase → ⚙ Configuración del proyecto → Tus apps → app web.
@@ -733,7 +750,8 @@ if (FB_ON) {
     const base = 'https://www.gstatic.com/firebasejs/' + FB_V + '/';
     const mods = await Promise.all(['app', 'auth', 'firestore'].map(m => import(base + 'firebase-' + m + '.js')));
     FB = Object.assign({}, ...mods);
-    const fbApp = FB.initializeApp(firebaseConfig);
+    // Con otro nombre, la de prueba guarda su sesión y su caché aparte
+    const fbApp = CANAL ? FB.initializeApp(firebaseConfig, 'zeroo-prueba') : FB.initializeApp(firebaseConfig);
     auth = FB.getAuth(fbApp);
     // Caché local: la app sigue andando sin señal y sincroniza sola al volver.
     db = FB.initializeFirestore(fbApp, {
@@ -848,7 +866,7 @@ let appAbierta = false, hashPendiente = '';
    día, historial de uso) se guarda aparte por cuenta, para que dos personas
    que comparten un celular no se mezclen. Sin cuenta se usan las mismas
    claves que el prototipo, así nadie pierde lo que ya tenía cargado. */
-const key = n => modo === 'nube' ? 'zs3_' + uidActual + '_' + n : 'zs_v2_' + n;
+const key = n => modo === 'nube' ? PFX + '3_' + uidActual + '_' + n : PFX + '_v2_' + n;
 
 function loadJSON(k, fallback) {
   try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; }
@@ -890,6 +908,7 @@ function guardarAjustes() {
    si la persona dio permiso, además viaja a su cuenta para analizar la prueba. */
 function logEvent(tipo, data = {}) {
   const ev = Object.assign({ t: new Date().toISOString(), tipo }, data);
+  if (CANAL) ev.canal = CANAL;
   const log = loadJSON(key('log'), []);
   log.push(ev);
   if (log.length > 3000) log.splice(0, log.length - 3000);
@@ -912,7 +931,7 @@ function aplicarMovimiento() {
   const clave = quieto + '|' + igual;
   if (aplicarMovimiento.ult !== clave) {
     aplicarMovimiento.ult = clave;
-    try { localStorage.setItem('zs_mov', quieto ? '0' : '1'); localStorage.setItem('zs_mover', igual ? '1' : '0'); } catch (e) { /* nada */ }
+    try { localStorage.setItem(PFX + '_mov', quieto ? '0' : '1'); localStorage.setItem(PFX + '_mover', igual ? '1' : '0'); } catch (e) { /* nada */ }
   }
 }
 function vibrar(patron = 12) {
@@ -2019,7 +2038,7 @@ async function recuperar() {
 
 // Sin cuenta: todo queda en este teléfono. Se recuerda para la próxima vez.
 function usarSinCuenta() {
-  try { localStorage.setItem('zs3_modo', 'local'); } catch (e) { /* nada */ }
+  try { localStorage.setItem(PFX + '3_modo', 'local'); } catch (e) { /* nada */ }
   entrarLocal();
 }
 
@@ -2027,7 +2046,7 @@ function usarSinCuenta() {
 function irAIngresar() {
   closeConfig();
   appAbierta = false;
-  try { localStorage.removeItem('zs3_modo'); } catch (e) { /* nada */ }
+  try { localStorage.removeItem(PFX + '3_modo'); } catch (e) { /* nada */ }
   authVista = 'alta';
   pintarAuth();
 }
@@ -2065,11 +2084,11 @@ function entrarLocal() {
   tasks = loadJSON(key('tareas'), []);
   cargarLocales();
   // El prototipo guardaba los avisos programados aparte: pasan a cada tarea.
-  const viejo = loadJSON('zs_v2_push', null);
+  const viejo = loadJSON(PFX + '_v2_push', null);
   if (viejo && typeof viejo === 'object') {
     tasks.forEach(t => { if (viejo[t.id] && !t.push) t.push = viejo[t.id]; });
     persistLocal();
-    try { localStorage.removeItem('zs_v2_push'); } catch (e) { /* nada */ }
+    try { localStorage.removeItem(PFX + '_v2_push'); } catch (e) { /* nada */ }
   }
   abrirApp();
 }
@@ -2143,7 +2162,7 @@ function entrarNube(u) {
 // en este teléfono sin cuenta. Así quien ya estaba suscripto en ntfy sigue
 // recibiendo los avisos sin volver a configurar nada.
 function ajustesIniciales() {
-  const a = mergeAjustes(loadJSON('zs_v2_ajustes', null));
+  const a = mergeAjustes(loadJSON(PFX + '_v2_ajustes', null));
   if (!a.push.topic) a.push.topic = newTopic();
   return a;
 }
@@ -2268,11 +2287,11 @@ async function pedirConsentimiento() {
 
 /* ---------- lo que había sin cuenta, a la cuenta ---------- */
 async function migrarLocalANube() {
-  const locales = loadJSON('zs_v2_tareas', []).filter(t => t && t.id && t.texto && OPEN.includes(t.estado));
+  const locales = loadJSON(PFX + '_v2_tareas', []).filter(t => t && t.id && t.texto && OPEN.includes(t.estado));
   if (!locales.length) return;
   const ya = new Set(tasks.map(t => t.id));
   const nuevas = locales.filter(t => !ya.has(t.id));
-  if (!nuevas.length) { try { localStorage.removeItem('zs_v2_tareas'); } catch (e) { /* nada */ } return; }
+  if (!nuevas.length) { try { localStorage.removeItem(PFX + '_v2_tareas'); } catch (e) { /* nada */ } return; }
   const si = await dialogo({
     titulo: 'Tareas de este teléfono',
     texto: `Tenés ${nuevas.length} ${nuevas.length === 1 ? 'tarea guardada' : 'tareas guardadas'} en este teléfono, de cuando usabas la app sin cuenta. ¿Las pasamos a tu cuenta?`,
@@ -2282,7 +2301,7 @@ async function migrarLocalANube() {
   if (!si) return;
   // Si la cuenta usa otro canal de ntfy, los avisos programados en el viejo
   // se cancelan y se vuelven a programar en el nuevo. Si es el mismo, quedan.
-  const viejoTopic = (loadJSON('zs_v2_ajustes', {}) || {}).push?.topic;
+  const viejoTopic = (loadJSON(PFX + '_v2_ajustes', {}) || {}).push?.topic;
   if (viejoTopic !== aj.push.topic) {
     const ahora = nowSec();
     for (const t of nuevas) {
@@ -2291,7 +2310,7 @@ async function migrarLocalANube() {
     }
   }
   agregarTareas(nuevas);
-  try { localStorage.removeItem('zs_v2_tareas'); } catch (e) { /* nada */ }
+  try { localStorage.removeItem(PFX + '_v2_tareas'); } catch (e) { /* nada */ }
   logEvent('migracion', { cantidad: nuevas.length });
   toast(`Listo, pasé ${nuevas.length} ${nuevas.length === 1 ? 'tarea' : 'tareas'} a tu cuenta.`);
   render();
@@ -2339,7 +2358,7 @@ async function borrarCuenta() {
       await b.commit();
     }
     await FB.deleteDoc(FB.doc(db, 'usuarios', uid));
-    ['contactos', 'avisos', 'registro', 'log', 'cola'].forEach(n => { try { localStorage.removeItem('zs3_' + uid + '_' + n); } catch (e) { /* nada */ } });
+    ['contactos', 'avisos', 'registro', 'log', 'cola'].forEach(n => { try { localStorage.removeItem(PFX + '3_' + uid + '_' + n); } catch (e) { /* nada */ } });
     await borrarIngreso();
   } catch (e) {
     toast('No se pudo terminar de borrar: ' + String((e && e.code) || e));
@@ -2685,7 +2704,7 @@ function openConfig() {
   renderInstalar();
   renderDatos();
   $('#hf-min').textContent = aj.avisos.hora_fija_min;
-  $('#version').textContent = `Zeroo Stress ${APP_V} · ${modo === 'nube' ? 'con cuenta' : 'sin cuenta, en este teléfono'}`;
+  $('#version').textContent = `Zeroo Stress ${APP_V}${CANAL ? ' · canal de PRUEBA' : ''} · ${modo === 'nube' ? 'con cuenta' : 'sin cuenta, en este teléfono'}`;
   $('#config').classList.remove('hide');
 }
 
@@ -4333,7 +4352,7 @@ async function arranque() {
     cortar();
     appAbierta = false;
     let local = false;
-    try { local = localStorage.getItem('zs3_modo') === 'local'; } catch (e) { /* nada */ }
+    try { local = localStorage.getItem(PFX + '3_modo') === 'local'; } catch (e) { /* nada */ }
     if (local) { entrarLocal(); return; }
     authVista = 'login';
     pintarAuth();

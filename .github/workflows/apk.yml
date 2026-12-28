@@ -1,13 +1,20 @@
-# Arma la APK de Zeroo Stress (Capacitor 8 + avisos del teléfono) y la prueba
-# en un Android de verdad (emulador). Se copia a .github/workflows/apk.yml
-# del repositorio publicado; los archivos de la APK van en .github/apk/.
+# Arma las dos APK de Zeroo Stress (Capacitor 8 + avisos del teléfono) y las
+# prueba en un Android de verdad (emulador):
+#   normal  → "Zeroo Stress", abre el link de todos
+#   prueba  → "Zeroo Prueba", otra app al lado de la normal, abre …/prueba/
+# Se copia a .github/workflows/apk.yml del repositorio publicado; los archivos
+# de la APK van en .github/apk/.
 name: APK de Zeroo Stress
 
 on:
   workflow_dispatch:
     inputs:
       publicar:
-        description: 'Publicar la APK probada en la página (zeroo-stress.apk)'
+        description: 'Publicar la APK de prueba (prueba/zeroo-prueba.apk)'
+        type: boolean
+        default: false
+      publicar_normal:
+        description: 'Publicar también la normal (zeroo-stress.apk). Ojo: para instalarla hay que desinstalar la anterior'
         type: boolean
         default: false
   push:
@@ -21,9 +28,13 @@ permissions:
 
 jobs:
   compilar:
-    name: Compilar la APK
+    name: Compilar (${{ matrix.variante }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [normal, prueba]
     defaults:
       run:
         working-directory: .github/apk
@@ -38,10 +49,15 @@ jobs:
           java-version: 21
       - name: Dependencias (Capacitor 8 y avisos del teléfono)
         run: npm install --no-audit --no-fund
+      - name: Variante
+        id: var
+        env:
+          VARIANTE: ${{ matrix.variante }}
+        run: python3 variante.py
       - name: Proyecto Android
         run: |
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor '#5E57C9' --iconBackgroundColorDark '#5E57C9' --splashBackgroundColor '#F6F4FB' --splashBackgroundColorDark '#F6F4FB'
+          npx capacitor-assets generate --android --iconBackgroundColor '${{ steps.var.outputs.fondo }}' --iconBackgroundColorDark '${{ steps.var.outputs.fondo }}' --splashBackgroundColor '#F6F4FB' --splashBackgroundColorDark '#F6F4FB'
           mkdir -p android/app/src/main/res/drawable
           cp res/drawable/ic_stat_zs.xml android/app/src/main/res/drawable/
           python3 parchar.py
@@ -56,24 +72,29 @@ jobs:
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           "$AAPT" dump badging "$APK" | head -40
           "$AAPT" dump permissions "$APK"
+          "$AAPT" dump badging "$APK" | grep -q "package: name='${{ steps.var.outputs.paquete }}'"
           mkdir -p ../../salida
-          cp "$APK" ../../salida/zeroo-stress.apk
+          cp "$APK" "../../salida/${{ steps.var.outputs.archivo }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: zeroo-stress-apk
-          path: salida/zeroo-stress.apk
+          name: apk-${{ matrix.variante }}
+          path: salida/${{ steps.var.outputs.archivo }}
           if-no-files-found: error
 
   probar:
-    name: Probar en un Android
+    name: Probar en un Android (${{ matrix.variante }})
     needs: compilar
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [normal, prueba]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: zeroo-stress-apk
+          name: apk-${{ matrix.variante }}
           path: salida
       - uses: actions/setup-node@v4
         with:
@@ -87,6 +108,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Android 14
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          VARIANTE: ${{ matrix.variante }}
         with:
           api-level: 34
           target: google_apis
@@ -97,15 +120,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: prueba-emulador
+          name: prueba-emulador-${{ matrix.variante }}
           path: prueba/
 
-  # Solo cuando se pide (a mano, o con [publicar-apk] en el mensaje del cambio) y si la prueba pasó:
-  # la APK queda en https://mattuttee.github.io/zeroo-stress/zeroo-stress.apk
+  # Solo cuando se pide (a mano, o con [publicar-apk] en el mensaje del cambio) y si las pruebas pasaron.
+  # La de prueba queda en https://mattuttee.github.io/zeroo-stress/prueba/zeroo-prueba.apk
+  # La normal no se republica sola: cada APK nueva obliga a desinstalar la que está en el teléfono.
   publicar:
-    name: Publicar la APK en la página
+    name: Publicar en la página
     needs: [compilar, probar]
-    if: (github.event_name == 'workflow_dispatch' && inputs.publicar) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-apk]'))
+    if: (github.event_name == 'workflow_dispatch' && (inputs.publicar || inputs.publicar_normal)) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publicar-apk]'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -113,14 +137,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: zeroo-stress-apk
+          pattern: apk-*
           path: salida
-      - name: Subir zeroo-stress.apk
+          merge-multiple: true
+      - name: Subir las APK
+        env:
+          PRUEBA: ${{ github.event_name == 'push' || inputs.publicar }}
+          NORMAL: ${{ github.event_name == 'workflow_dispatch' && inputs.publicar_normal }}
         run: |
-          cp salida/zeroo-stress.apk zeroo-stress.apk
-          sha256sum zeroo-stress.apk
+          ls -la salida
+          QUE=""
+          if [ "$PRUEBA" = "true" ]; then mkdir -p prueba; cp salida/zeroo-prueba.apk prueba/zeroo-prueba.apk; git add prueba/zeroo-prueba.apk; QUE="la de prueba"; fi
+          if [ "$NORMAL" = "true" ]; then cp salida/zeroo-stress.apk zeroo-stress.apk; git add zeroo-stress.apk; QUE="${QUE:+$QUE y }la normal"; fi
+          sha256sum salida/*.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add zeroo-stress.apk
-          git commit -m "APK de Zeroo Stress 1.0.${{ github.run_number }}, probada en Android 14"
+          git commit -m "APK 1.0.${{ github.run_number }} ($QUE), probada en Android 14"
+          git pull --rebase
           git push

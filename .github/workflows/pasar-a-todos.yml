@@ -1,0 +1,41 @@
+# Botón "Pasar la prueba a todos": la versión del link de prueba (…/prueba/)
+# pasa a ser la de todos (el link de siempre y la APK normal, que lo abre).
+# Lo que había queda guardado en el historial: "Volver a la versión anterior"
+# lo trae de vuelta. Se copia a .github/workflows/pasar-a-todos.yml.
+name: Pasar la prueba a todos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: canales
+  cancel-in-progress: false
+
+jobs:
+  pasar:
+    name: Pasar la prueba a todos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copiar la de prueba a la de todos
+        run: |
+          set -e
+          if cmp -s prueba/index.html index.html && cmp -s prueba/sw.js sw.js; then
+            echo "La de todos ya es igual a la de prueba: no hay nada para pasar."
+            echo "### Nada para pasar: la de todos ya es igual a la de prueba" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          ANTES=$(grep -o "APP_V = '[^']*'" index.html | cut -d"'" -f2)
+          cp prueba/index.html index.html
+          cp prueba/sw.js sw.js
+          V=$(grep -o "APP_V = '[^']*'" index.html | cut -d"'" -f2)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sw.js
+          git commit -m "Pasa la prueba a todos (versión $V, antes $ANTES)"
+          git push
+          echo "### Listo: la de todos ahora es la $V (antes $ANTES)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Si algo sale mal: Actions → Volver a la versión anterior → Run workflow." >> "$GITHUB_STEP_SUMMARY"

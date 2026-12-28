@@ -1,14 +1,17 @@
 /* Zeroo Stress · service worker
    Guarda la app para que abra sin señal. Las tareas no pasan por acá:
    de eso se encarga la caché de Firestore (o el teléfono, sin cuenta). */
-const CACHE = 'zs-v7';
+// El mismo archivo sirve para los dos canales: la de prueba (…/prueba/) usa su propia caché
+const CANAL = self.location.pathname.includes('/prueba/') ? 'prueba-' : '';
+const CACHE = 'zs-' + CANAL + 'v8';
 const BASICO = ['./', './index.html', './manifest.webmanifest', './icono-ojos.svg', './icono-ojos-192.png', './icono-ojos-512.png', './icono-ojos-maskable.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASICO)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  // Solo se borran las versiones viejas de este canal (comparten lugar con el otro)
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('zs-' + CANAL + 'v') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 function guardar(r, resp) {
@@ -33,6 +36,9 @@ self.addEventListener('fetch', e => {
   }
   // Todo lo demás de afuera (la base de datos, el ingreso, ntfy) va directo a la red.
   if (u.origin !== location.origin) return;
+  // Las APK se bajan directo (no se guardan acá), y la de todos no se mete con la de prueba
+  if (u.pathname.endsWith('.apk')) return;
+  if (!CANAL && u.pathname.includes('/prueba/')) return;
 
   // La app misma: primero la red (para recibir arreglos), sin señal la caché.
   e.respondWith(

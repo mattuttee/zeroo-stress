@@ -1,0 +1,32 @@
+{
+  "name": "Zeroo Prueba",
+  "short_name": "Zeroo Prueba",
+  "description": "Canal de prueba de Zeroo Stress: los cambios nuevos llegan acá primero.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F4FB",
+  "theme_color": "#F6F4FB",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "./icono-ojos-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icono-ojos-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icono-ojos-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

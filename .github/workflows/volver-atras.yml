@@ -1,0 +1,44 @@
+# Botón "Volver a la versión anterior": deja la de todos como estaba antes
+# del último "Pasar la prueba a todos" (la de prueba no se toca).
+# Se copia a .github/workflows/volver-atras.yml.
+name: Volver a la versión anterior
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: canales
+  cancel-in-progress: false
+
+jobs:
+  volver:
+    name: Volver a la versión anterior
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Traer la de todos de antes del último pase
+        run: |
+          set -e
+          C=$(git log --format=%H --grep='^Pasa la prueba a todos' -n 1)
+          if [ -z "$C" ]; then
+            echo "Todavía no se pasó ninguna prueba: no hay a dónde volver."
+            echo "### No hay a dónde volver: todavía no se pasó ninguna prueba" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git checkout "$C^" -- index.html sw.js
+          if git diff --cached --quiet; then
+            echo "La de todos ya está como antes del último pase."
+            echo "### Ya estaba como antes del último pase" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          V=$(grep -o "APP_V = '[^']*'" index.html | cut -d"'" -f2)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Vuelve la de todos a la versión anterior ($V)"
+          git push
+          echo "### Listo: la de todos volvió a la $V" >> "$GITHUB_STEP_SUMMARY"
