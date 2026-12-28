@@ -717,7 +717,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* ===================== Zeroo Stress · núcleo =====================
    La app vive en src/. build.py junta los archivos en public/index.html,
    que es lo que se publica. Ese archivo no se edita a mano. */
-const APP_V = '1.6.0';
+const APP_V = '1.6.1';
 
 /* ---------- canal ----------
    La misma app se publica dos veces: la de todos (el link de siempre) y la de
@@ -727,6 +727,7 @@ const APP_V = '1.6.0';
    lugar), un cartel PRUEBA y sus eventos marcados. */
 const CANAL = /\/prueba\//.test(location.pathname) ? 'prueba' : '';
 const PFX = CANAL ? 'zsp' : 'zs';
+const NOMBRE_APP = CANAL ? 'Zeroo Prueba' : 'Zeroo Stress';   // como queda instalada
 
 /* ---------- Firebase ----------
    Se copia de Firebase → ⚙ Configuración del proyecto → Tus apps → app web.
@@ -2726,7 +2727,7 @@ function renderInstalar() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   $('#instalar-box').innerHTML = pedidoInstalar
     ? `<p>Instalala y queda con su ícono, como cualquier app: abre más rápido y sin la barra del navegador.</p>
-       <button type="button" class="btn accion block mt12" id="bInstalar">Instalar Zeroo Stress</button>`
+       <button type="button" class="btn accion block mt12" id="bInstalar">Instalar ${NOMBRE_APP}</button>`
     : `<p>Para tenerla con su ícono, como cualquier app:</p>
        <p class="note mt8">${ios
          ? 'En Safari: botón Compartir → <b>Agregar a inicio</b>.'
@@ -4297,7 +4298,7 @@ window.addEventListener('appinstalled', () => {
   pedidoInstalar = null;
   logEvent('instalada', {});
   if (!$('#config').classList.contains('hide')) renderInstalar();
-  toast('Listo, Zeroo Stress quedó instalada.');
+  toast(`Listo, ${NOMBRE_APP} quedó instalada.`);
 });
 $('#instalar-box').addEventListener('click', async e => {
   if (!e.target.closest('#bInstalar') || !pedidoInstalar) return;
